@@ -1,0 +1,13 @@
+{% set settings = dotfiles_antigravity_settings_content.content | default('e30=') | b64decode | from_json %}
+{% set permissions = settings.get('permissions', {}) %}
+{% set allow_commands = permissions.get('allow', []) | reject('match', '^command\\(') | list %}
+{% set _ = allow_commands.append('write_file(' ~ ansible_env.HOME ~ '/src/)') %}
+{% set deny_commands = permissions.get('deny', []) | reject('match', '^command\\(') | list %}
+{% for command in dotfiles_ai_allowed_commands %}
+{% set _ = allow_commands.append('command(' ~ command ~ ')') %}
+{% endfor %}
+{% for command in dotfiles_ai_denied_commands %}
+{% set _ = deny_commands.append('command(' ~ command ~ ')') %}
+{% endfor %}
+{% set trusted_workspaces = (settings.get('trustedWorkspaces', []) + [ansible_env.HOME ~ '/src']) | unique(case_sensitive=true) | list %}
+{{ settings | combine({'permissions': permissions | combine({'allow': allow_commands | unique(case_sensitive=true) | list, 'deny': deny_commands | unique(case_sensitive=true) | list}), 'trustedWorkspaces': trusted_workspaces}) | to_nice_json(indent=2, sort_keys=false) }}

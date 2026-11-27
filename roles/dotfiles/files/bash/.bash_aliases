@@ -96,8 +96,5 @@ alias se='set -a && source .env && set +a'
 # NeoVim
 alias nv='nvim .'
 
-# GitHub Copilot
-alias cop='copilot'
-
 # Google Anty Gravity
 alias agyyolo='agy --dangerously-skip-permissions'

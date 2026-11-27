@@ -1,0 +1,46 @@
+---
+- name: Ensure Antigravity CLI settings directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.gemini/antigravity-cli"
+    state: directory
+    mode: "0755"
+
+- name: Check existing Antigravity CLI settings
+  ansible.builtin.stat:
+    path: "{{ ansible_env.HOME }}/.gemini/antigravity-cli/settings.json"
+  register: dotfiles_antigravity_settings_stat
+
+- name: Read existing Antigravity CLI settings
+  ansible.builtin.slurp:
+    src: "{{ ansible_env.HOME }}/.gemini/antigravity-cli/settings.json"
+  register: dotfiles_antigravity_settings_content
+  when: dotfiles_antigravity_settings_stat.stat.exists
+
+- name: Render Antigravity CLI command permissions
+  ansible.builtin.template:
+    src: antigravity_settings.json.j2
+    dest: "{{ ansible_env.HOME }}/.gemini/antigravity-cli/settings.json"
+    mode: "0600"
+
+- name: Ensure OpenCode configuration directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.config/opencode"
+    state: directory
+    mode: "0755"
+
+- name: Check existing OpenCode configuration
+  ansible.builtin.stat:
+    path: "{{ ansible_env.HOME }}/.config/opencode/opencode.json"
+  register: dotfiles_opencode_settings_stat
+
+- name: Read existing OpenCode configuration
+  ansible.builtin.slurp:
+    src: "{{ ansible_env.HOME }}/.config/opencode/opencode.json"
+  register: dotfiles_opencode_settings_content
+  when: dotfiles_opencode_settings_stat.stat.exists
+
+- name: Render OpenCode bash command permissions
+  ansible.builtin.template:
+    src: opencode.json.j2
+    dest: "{{ ansible_env.HOME }}/.config/opencode/opencode.json"
+    mode: "0600"
