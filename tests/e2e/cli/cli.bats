@@ -102,3 +102,17 @@ setup() {
     assert_failure
     assert_output --partial "Failed to download or verify release package"
 }
+
+@test "given the dev-stack manual is installed, when running man dev-stack, then the rendered manual is output" {
+    run env MANPAGER=cat man dev-stack
+
+    assert_success
+    assert_output --partial "dev-stack"
+}
+
+@test "given the dev-stack-nvim manual is installed, when running man dev-stack-nvim, then the rendered manual is output" {
+    run env MANPAGER=cat man dev-stack-nvim
+
+    assert_success
+    assert_output --partial "dev-stack-nvim"
+}
