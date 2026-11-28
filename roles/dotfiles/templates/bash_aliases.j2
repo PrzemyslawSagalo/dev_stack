@@ -1,0 +1,6 @@
+{{ lookup('ansible.builtin.file', 'bash/.bash_aliases') }}
+
+# GitHub Copilot
+cop() {
+    copilot --allow-tool='write' {% for command in dotfiles_ai_allowed_commands %}--allow-tool={{ ('shell(' ~ command ~ ')') | quote }} {% endfor %}{% for command in dotfiles_ai_denied_commands %}--deny-tool={{ ('shell(' ~ command ~ ')') | quote }} {% endfor %}"$@"
+}

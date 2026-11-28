@@ -47,8 +47,6 @@ The following names and definitions are deployed:
 .br
 .B "alias nv=\fI'nvim .'\fP"
 .br
-.B "alias cop=\fI'copilot'\fP"
-.br
 .B "alias agyyolo=\fI'agy --dangerously-skip-permissions'\fP"
 .PP
 .B gsquash
@@ -59,6 +57,17 @@ its message, using a soft reset followed by an amend. Without an argument it
 chooses the first commit ahead of the detected base branch. The working tree
 must be clean; the function rejects a non-ancestor target and histories with
 merge commits.
+.PP
+.B cop
+is a shell wrapper function defined in
+.IR ~/.bash_aliases .
+It invokes
+.B copilot
+with the configured
+.B --allow-tool
+and
+.B --deny-tool
+flags and forwards all arguments.
 .PP
 .B gacw
 commits changes to tracked files only; it does not stage untracked files.

@@ -1,0 +1,48 @@
+---
+dotfiles_ai_allowed_commands:
+  - git status
+  - git diff
+  - git log
+  - git show
+  - git grep
+  - git check-ignore
+  - git rev-list
+  - git checkout
+  - git mv
+  - git stash
+  - git fetch
+  - python
+  - python3
+  - venv/bin/python
+  - ./venv/bin/python
+  - poetry run
+  - poetry check
+  - poetry --version
+  - pip list
+  - pyright
+  - ruff
+  - bats
+  - pre-commit run
+  - rg
+  - ls
+  - cat
+  - head
+  - tail
+  - wc
+  - which
+  - grep
+  - mkdir
+  - cp
+  - mv
+  - mktemp
+  - rmdir
+  - printf
+  - date
+  - timeout
+  - sleep
+
+dotfiles_ai_denied_commands:
+  - git push
+  - rm -rf
+  - rm -fr
+  - sudo
