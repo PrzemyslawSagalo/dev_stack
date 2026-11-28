@@ -51,6 +51,10 @@
   ansible.builtin.import_tasks: uv.yml
   tags: uv
 
+- name: Import SkillSpector CLI tasks
+  ansible.builtin.import_tasks: skillspector.yml
+  tags: skillspector
+
 - name: Import Starship prompt tasks
   ansible.builtin.import_tasks: starship.yml
   tags:
