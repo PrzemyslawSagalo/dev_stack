@@ -51,6 +51,7 @@ jobs:
         include:
           - name: ai-skills-mcp
             path: roles/dotfiles/files/ai
+            baseline: .github/skillspector-security-audit-baseline.yaml
           - name: agents-instructions
             path: AGENTS.md
     permissions:
@@ -73,11 +74,14 @@ jobs:
         env:
           SCAN_PATH: ${{ matrix.path }}
           REPORT_NAME: ${{ matrix.name }}
+          BASELINE: ${{ matrix.baseline || '' }}
         run: |
           mkdir -p sarif-results
-          skillspector scan "$SCAN_PATH" \
-            --no-llm --fail-on-findings \
-            --format sarif --output "sarif-results/${REPORT_NAME}.sarif"
+          args=(--no-llm --fail-on-findings --format sarif --output "sarif-results/${REPORT_NAME}.sarif")
+          if [ -n "$BASELINE" ]; then
+            args+=(--baseline "$BASELINE")
+          fi
+          skillspector scan "$SCAN_PATH" "${args[@]}"
 
       - name: Upload SARIF to GitHub Code Scanning
         uses: github/codeql-action/upload-sarif@v4

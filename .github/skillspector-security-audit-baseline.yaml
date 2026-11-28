@@ -1,0 +1,49 @@
+---
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.12.0
+rules: []
+fingerprints:
+  - hash: sha256:a58a490d05aac8131d0881ad2758577efb2f558deff77e7dd3f12234f9aefc1b
+    rule_id: MP3
+    file: skills/security-audit/AI-AND-LLM.md
+    reason: >-
+      Audited upstream Cloudflare security-audit-skill (commit c1c8a8c1): 7
+      static false positives on defensive security prose and local IPC guidance
+  - hash: sha256:b6e536a3b5461867cfaa27eaa377fe732ee2568e5835d34c28adbaaea30fde90
+    rule_id: PE3
+    file: skills/security-audit/ATTACK-CLASSES.md
+    reason: >-
+      Audited upstream Cloudflare security-audit-skill (commit c1c8a8c1): 7
+      static false positives on defensive security prose and local IPC guidance
+  - hash: sha256:d644f7ac31223318a58f9b5abe7cd02d9ec21321e63c4a2fb5687ae6cf82e71e
+    rule_id: PE3
+    file: skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md
+    reason: >-
+      Audited upstream Cloudflare security-audit-skill (commit c1c8a8c1): 7
+      static false positives on defensive security prose and local IPC guidance
+  - hash: sha256:d66d8e41efebdfa33dec512aa1b44745cf048d49dbbe49949a939d84a3223102
+    rule_id: EA2
+    file: skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md
+    reason: >-
+      Audited upstream Cloudflare security-audit-skill (commit c1c8a8c1): 7
+      static false positives on defensive security prose and local IPC guidance
+  - hash: sha256:033bb87f08478b4071b349971acc1bc70e1abefd224c23658b169ec7db889354
+    rule_id: TM3
+    file: skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md
+    reason: >-
+      Audited upstream Cloudflare security-audit-skill (commit c1c8a8c1): 7
+      static false positives on defensive security prose and local IPC guidance
+  - hash: sha256:6a2a9b97ca12bb336123fc8bf898d21351174fc7f81ab4bef503affc6236c29b
+    rule_id: EA2
+    file: skills/security-audit/SKILL.md
+    reason: >-
+      Audited upstream Cloudflare security-audit-skill (commit c1c8a8c1): 7
+      static false positives on defensive security prose and local IPC guidance
+  - hash: sha256:2636f51ebdfcac8fff07b4b8504be3c5a41317431a8c906b11893cbb1f076332
+    rule_id: PE1
+    file: skills/security-audit/ATTACK-CLASSES.md
+    reason: >-
+      Audited upstream Cloudflare security-audit-skill (commit c1c8a8c1): 7
+      static false positives on defensive security prose and local IPC guidance

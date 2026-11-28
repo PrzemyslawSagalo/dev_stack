@@ -109,6 +109,7 @@ setup() {
 
 @test "AI configuration is deployed to ~/.config/ai and discovered by Copilot CLI" {
     assert_file_not_empty "$HOME/.config/ai/AGENTS.md"
+    assert_file_not_empty "$HOME/.config/ai/skills/security-audit/SKILL.md"
     assert_file_exists "$HOME/.config/ai/mcp-config.json"
     assert_file_permission 600 "$HOME/.config/ai/mcp-config.json"
     jq -e '.mcpServers.atlassian.command == "uvx"' "$HOME/.config/ai/mcp-config.json"
@@ -121,6 +122,7 @@ setup() {
     assert_success
     assert_output --partial "conventional-commit"
     assert_output --partial "issue-author"
+    assert_output --partial "security-audit"
 }
 
 @test "given deployed bash aliases, when sourced in bash, then cop function is defined" {
