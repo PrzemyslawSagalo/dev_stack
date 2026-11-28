@@ -1,0 +1,14 @@
+{% set settings = dotfiles_opencode_settings_content.content | default('e30=') | b64decode | from_json %}
+{% set settings = {'$schema': 'https://opencode.ai/config.json'} | combine(settings) %}
+{% set permissions = settings.get('permission', {}) %}
+{% if permissions is string %}
+{% set permissions = {'*': permissions} %}
+{% endif %}
+{% set bash_permissions = {'*': 'ask'} %}
+{% for command in dotfiles_ai_allowed_commands %}
+{% set _ = bash_permissions.update({command: 'allow', command ~ ' *': 'allow'}) %}
+{% endfor %}
+{% for command in dotfiles_ai_denied_commands %}
+{% set _ = bash_permissions.update({command: 'deny', command ~ ' *': 'deny'}) %}
+{% endfor %}
+{{ settings | combine({'permission': permissions | combine({'edit': 'allow', 'bash': bash_permissions})}) | to_nice_json(indent=2, sort_keys=false) }}

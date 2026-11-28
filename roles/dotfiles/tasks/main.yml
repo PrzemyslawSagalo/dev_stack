@@ -1,7 +1,7 @@
 ---
 - name: Deploy .bash_aliases
-  ansible.builtin.copy:
-    src: bash/.bash_aliases
+  ansible.builtin.template:
+    src: bash_aliases.j2
     dest: "{{ ansible_env.HOME }}/.bash_aliases"
     mode: "0644"
 
@@ -104,6 +104,9 @@
     - { src: AGENTS.md, dest: .config/opencode/AGENTS.md }
   loop_control:
     label: "{{ item.dest }} -> ~/.config/ai/{{ item.src }}"
+
+- name: Configure AI tool command permissions
+  ansible.builtin.import_tasks: ai_permissions.yml
 
 - name: Configure Maister plugin for Copilot and Antigravity
   ansible.builtin.import_tasks: maister.yml

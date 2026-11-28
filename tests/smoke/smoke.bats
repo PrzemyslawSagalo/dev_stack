@@ -123,6 +123,21 @@ setup() {
     assert_output --partial "issue-author"
 }
 
+@test "given deployed bash aliases, when sourced in bash, then cop function is defined" {
+    run bash -c 'source "$HOME/.bash_aliases" && declare -F cop'
+    assert_success
+}
+
+@test "given deployed Antigravity settings, when parsed as json, then permissions and trusted workspaces exist" {
+    run jq -e '.permissions.allow and .permissions.deny and .trustedWorkspaces' "$HOME/.gemini/antigravity-cli/settings.json"
+    assert_success
+}
+
+@test "given deployed OpenCode settings, when parsed as json, then edit and bash permissions exist" {
+    run jq -e '.permission.edit and .permission.bash' "$HOME/.config/opencode/opencode.json"
+    assert_success
+}
+
 @test "GitHub Copilot CLI symlinks to ~/.config/ai exist" {
     assert_symlink_to "$HOME/.config/ai/skills" "$HOME/.copilot/skills"
     assert_symlink_to "$HOME/.config/ai/standards" "$HOME/.copilot/standards"
