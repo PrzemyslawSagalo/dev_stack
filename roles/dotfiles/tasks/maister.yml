@@ -10,18 +10,18 @@
 
     - name: Add Maister marketplace to Copilot
       ansible.builtin.command:
-        cmd: copilot plugin marketplace add SkillPanel/maister
+        cmd: copilot plugin marketplace add SkillPanel/maister#release/2.x
       when:
         - dotfiles_copilot_marketplaces.rc == 0
-        - "'maister-plugins' not in dotfiles_copilot_marketplaces.stdout"
+        - "'maister-plugins-2x' not in dotfiles_copilot_marketplaces.stdout"
       changed_when: true
 
     - name: Update Maister marketplace in Copilot
       ansible.builtin.command:
-        cmd: copilot plugin marketplace update maister-plugins
+        cmd: copilot plugin marketplace update maister-plugins-2x
       when:
         - dotfiles_copilot_marketplaces.rc == 0
-        - "'maister-plugins' in dotfiles_copilot_marketplaces.stdout"
+        - "'maister-plugins-2x' in dotfiles_copilot_marketplaces.stdout"
       changed_when: false
 
     - name: Check installed Copilot plugins
@@ -33,19 +33,19 @@
 
     - name: Install maister-copilot plugin in Copilot
       ansible.builtin.command:
-        cmd: copilot plugin install maister-copilot@maister-plugins
+        cmd: copilot plugin install maister-copilot@maister-plugins-2x
       when:
         - dotfiles_copilot_plugins.rc == 0
-        - "'maister-copilot' not in dotfiles_copilot_plugins.stdout"
+        - "'maister-copilot@maister-plugins-2x' not in dotfiles_copilot_plugins.stdout"
       changed_when: true
 
     - name: Update maister-copilot plugin in Copilot
       ansible.builtin.command:
-        cmd: copilot plugin update maister-copilot
+        cmd: copilot plugin update maister-copilot@maister-plugins-2x
       register: dotfiles_copilot_plugin_update
       when:
         - dotfiles_copilot_plugins.rc == 0
-        - "'maister-copilot' in dotfiles_copilot_plugins.stdout"
+        - "'maister-copilot@maister-plugins-2x' in dotfiles_copilot_plugins.stdout"
       changed_when: "'already at latest' not in dotfiles_copilot_plugin_update.stdout"
 
 - name: Check installed Antigravity plugins
