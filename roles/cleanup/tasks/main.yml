@@ -95,3 +95,35 @@
     - parser
     - queries
   failed_when: false
+
+- name: Check installed Copilot plugins for legacy Maister cleanup
+  ansible.builtin.command:
+    cmd: copilot plugin list
+  register: cleanup_copilot_plugins
+  changed_when: false
+  failed_when: false
+
+- name: Uninstall legacy maister-copilot plugin from Copilot
+  ansible.builtin.command:
+    cmd: copilot plugin uninstall maister-copilot@maister-plugins
+  when:
+    - (cleanup_copilot_plugins.rc | default(1)) == 0
+    - "'maister-copilot@maister-plugins (' in cleanup_copilot_plugins.stdout"
+  changed_when: true
+  failed_when: false
+
+- name: Check registered Copilot marketplaces for legacy Maister cleanup
+  ansible.builtin.command:
+    cmd: copilot plugin marketplace list
+  register: cleanup_copilot_marketplaces
+  changed_when: false
+  failed_when: false
+
+- name: Remove legacy maister-plugins marketplace from Copilot
+  ansible.builtin.command:
+    cmd: copilot plugin marketplace remove --force maister-plugins
+  when:
+    - (cleanup_copilot_marketplaces.rc | default(1)) == 0
+    - "'maister-plugins (' in cleanup_copilot_marketplaces.stdout"
+  changed_when: true
+  failed_when: false
