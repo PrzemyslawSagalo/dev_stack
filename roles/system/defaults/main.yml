@@ -32,6 +32,9 @@ system_default_pkg_versions:
       - "3.12.9"
       - "3.11.11"
   ripgrep: "14.1.1"
+  skillspector:
+    version: "2.12.0"
+    git_repo_commit_hash: "c7958a3268d9498644b22edb75d0f051bbc8cbfc"
   starship: "1.27.0"
   tmux: "3.8"
   tree_sitter: "0.22.6"

@@ -1,0 +1,44 @@
+---
+- name: Check installed SkillSpector version
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/skillspector
+      - --version
+  register: system_skillspector_version
+  changed_when: false
+  failed_when: false
+
+- name: Install SkillSpector CLI
+  when: >-
+    system_skillspector_version.rc != 0 or
+    ('SkillSpector v' ~ system_default_pkg_versions.skillspector.version) not in system_skillspector_version.stdout
+  block:
+    - name: Ensure shared uv directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - /opt/uv
+        - /opt/uv/tools
+        - /opt/uv/python
+
+    - name: Install SkillSpector CLI via uv
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/uv
+          - tool
+          - install
+          - --force
+          - --python
+          - ">=3.12,<3.14"
+          - "git+https://github.com/NVIDIA/SkillSpector.git@{{ system_default_pkg_versions.skillspector.git_repo_commit_hash }}"
+      environment:
+        UV_TOOL_DIR: /opt/uv/tools
+        UV_TOOL_BIN_DIR: /usr/local/bin
+        UV_PYTHON_INSTALL_DIR: /opt/uv/python
+      register: system_skillspector_install
+      until: system_skillspector_install is success
+      retries: 3
+      delay: 5
+      changed_when: true
