@@ -1,0 +1,42 @@
+.TH DEV-STACK-TMUX 7 "2026-11-28" "dev_stack" "Miscellaneous Information Manual"
+.SH NAME
+dev-stack-tmux \- tmux configuration and workflows in dev_stack
+.SH SYNOPSIS
+.B man 7 dev-stack-tmux
+.SH DESCRIPTION
+This manual documents the tmux terminal settings, clipboard integration,
+copy-mode bindings, and multi-monitor session workflows configured by the
+.B dev_stack
+dotfiles role.
+.SH "TMUX WORKFLOWS"
+The deployed
+.I ~/.tmux.conf
+sets the default terminal to
+.BR tmux-256color ,
+enables focus events and mouse mode, and advertises RGB true-color and
+clipboard terminal features. Clipboard settings enable OSC 52 pass-through
+to the outer terminal when that terminal supports it.
+.PP
+Copy mode uses vi keys. In copy mode,
+.B y
+copies the selection and exits; ending a mouse drag copies the selection
+without clearing it. A mouse click selects the pane and clears the selection.
+.PP
+For two monitors, tmux's native grouped-session workflow can attach both
+terminals to the same set of windows while retaining a separate current-window
+selection per session. Start the first session with
+.BR "tmux new-session -s work" .
+On the other monitor, join that session group with
+.BR "tmux new-session -t work" .
+In general, use
+.BR "tmux new-session -t <target>"
+with the existing session as
+.IR target .
+This uses tmux's built-in session grouping; no dev_stack-specific helper is
+installed for it.
+.SH "SEE ALSO"
+.BR dev-stack (7),
+.BR dev-stack-tools (7),
+.BR dev-stack-shell (7),
+.BR dev-stack-nvim (7),
+.BR tmux (1)
