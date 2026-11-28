@@ -320,3 +320,9 @@ setup() {
 @test "Neovim plugins are pre-installed headlessly in lazy directory" {
     assert_dir_exists "$HOME/.local/share/nvim/lazy/plenary.nvim"
 }
+
+@test "SkillSpector CLI is installed and runnable" {
+    run skillspector --version
+    assert_success
+    assert_output --partial "SkillSpector v"
+}
