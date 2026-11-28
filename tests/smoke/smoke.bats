@@ -121,6 +121,7 @@ setup() {
     assert_success
     assert_output --partial "conventional-commit"
     assert_output --partial "issue-author"
+    assert_output --partial "sql-data-gen"
 }
 
 @test "given deployed bash aliases, when sourced in bash, then cop function is defined" {
