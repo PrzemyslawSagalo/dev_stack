@@ -1,0 +1,96 @@
+.TH DEV-STACK 7 "2026-11-28" "dev_stack" "Miscellaneous Information Manual"
+.SH NAME
+dev-stack \- reference for the provisioned development environment
+.SH SYNOPSIS
+.B man 7 dev-stack
+.br
+.B man 7 dev-stack-tools
+.br
+.B man 7 dev-stack-shell
+.br
+.B man 7 dev-stack-tmux
+.br
+.B man 7 dev-stack-nvim
+.SH DESCRIPTION
+This manual describes the development environment provisioned by the
+.B dev_stack
+Ansible roles, including command-line tools, shell configuration, tmux behavior,
+Neovim mappings, and deployed configuration files. Availability can depend on
+the target operating system and the role tasks selected for a run.
+.SH "TOPIC MANUALS"
+.TP
+.BR dev-stack-tools (7)
+CLI tools, utilities, and language runtimes installed by the system role.
+.TP
+.BR dev-stack-shell (7)
+Bash aliases and shell functions deployed by the dotfiles role.
+.TP
+.BR dev-stack-tmux (7)
+Tmux configuration, copy-mode behavior, and grouped-session workflows.
+.TP
+.BR dev-stack-nvim (7)
+Neovim core keymaps, plugin mappings, and core editor options.
+.SH "CONFIGURATION FILES"
+The dotfiles role deploys or manages the following paths:
+.TP
+.I ~/.tmux.conf
+Tmux terminal, color, clipboard, mouse, focus, and copy-mode settings.
+.TP
+.I ~/.config/nvim
+Neovim configuration.
+.TP
+.I ~/.bash_aliases
+Shell aliases and the
+.B gsquash
+function; sourced from
+.IR ~/.bashrc .
+.TP
+.I ~/.config/starship.toml
+Starship prompt configuration.
+.TP
+.I ~/.config/ai/
+Shared AI CLI configuration, including skills, standards, agents, commands,
+and shared configuration files. Its entries are symlinked into the
+corresponding client locations under
+.IR ~/.copilot/ ,
+.IR ~/.gemini/config/ ,
+and
+.IR ~/.config/opencode/ .
+.TP
+.I ~/.config/bash/init.sh
+Bash initialization sourced from
+.IR ~/.bashrc .
+.TP
+.I ~/.bashrc
+Interactive Bash configuration and sourcing entries.
+.TP
+.I ~/.gitconfig
+Deployed Git configuration.
+.TP
+.I ~/.gitconfig.local
+Optional local Git user identity configuration, initialized when missing.
+.TP
+.I ~/.gitignore_global
+Global Git ignore file.
+.TP
+.I ~/.ssh/config
+SSH configuration with a dotfiles-managed block.
+.TP
+.I ~/.gemini/config/
+Google Antigravity configuration and shared AI symlinks.
+.TP
+.I ~/.copilot/
+GitHub Copilot configuration and shared AI symlinks.
+.TP
+.I ~/.config/opencode/
+OpenCode configuration and shared AI symlinks.
+.SH "SEE ALSO"
+.BR dev-stack-tools (7),
+.BR dev-stack-shell (7),
+.BR dev-stack-tmux (7),
+.BR dev-stack-nvim (7),
+.BR bash (1),
+.BR git (1),
+.BR man (1),
+.BR tmux (1),
+.BR nvim (1)
