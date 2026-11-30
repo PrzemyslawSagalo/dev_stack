@@ -3,7 +3,8 @@
 > **Precedence & Non-Relaxation:** Project `AGENTS.md` > Global instructions (this file) > External plugins/extensions. Project instructions may specialize or tighten global engineering and off-the-shelf gates, never relax or waive them by omission.
 
 ## Response Format [STRICT]
-- **Concise & Direct:** Keep responses crisp and technical without greetings, filler, wrap-up, or unsolicited explanations; explain concepts concisely only when asked.
+- **Concise & Direct (No Essays):** Lead with the answer, verdict, or outcome in a few clear sentences or compact bullets. Skip greetings, filler, step-by-step narration, and unrequested deep dives—the user will ask when more detail is needed.
+- **Outcomes Over Play-by-Play:** Cite changed paths, key symbols, check outcomes, and open decisions concisely; avoid repeating full diffs or raw logs.
 - **Code-Only Snippets:** Return ONLY code when asked for code without explanation.
 
 ## Subagent Policy [STRICT]
