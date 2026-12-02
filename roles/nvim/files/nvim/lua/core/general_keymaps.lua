@@ -34,6 +34,12 @@ keymap("n", "<leader><Down>", ":resize -2<CR>", opts)
 keymap("n", "<leader><Left>", ":vertical resize -2<CR>", opts)
 keymap("n", "<leader><Right>", ":vertical resize +2<CR>", opts)
 
+-- Split management
+keymap("n", "<leader>sv", ":vsplit<CR>", vim.tbl_extend("force", opts, { desc = "Split window vertically" }))
+keymap("n", "<leader>sh", ":split<CR>", vim.tbl_extend("force", opts, { desc = "Split window horizontally" }))
+keymap("n", "<leader>se", "<C-w>=", vim.tbl_extend("force", opts, { desc = "Equalize split sizes" }))
+keymap("n", "<leader>sx", ":close<CR>", vim.tbl_extend("force", opts, { desc = "Close current split" }))
+
 -- Navigate buffers
 keymap("n", "<S-l>", ":bnext<CR>", opts)
 keymap("n", "<S-h>", ":bprevious<CR>", opts)

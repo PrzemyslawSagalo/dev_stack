@@ -19,6 +19,8 @@ vim.opt.swapfile = false
 vim.opt.undofile = true
 vim.opt.signcolumn = "yes"
 vim.opt.termguicolors = true
+vim.opt.splitright = true
+vim.opt.splitbelow = true
 
 -- Hyper-fast autoread configuration
 vim.opt.autoread = true

@@ -208,3 +208,91 @@ describe("mini.diff keymap", function()
 		assert.are.equal("Toggle Git diff overlay", map_info.desc)
 	end)
 end)
+
+describe("split management and snacks zoom keymaps", function()
+	after_each(function()
+		local snacks = require("snacks")
+		if snacks.zen.win and snacks.zen.win:valid() then
+			snacks.zen.win:close()
+		end
+		snacks.zen.win = nil
+		vim.cmd("silent! only!")
+		vim.wait(200, function()
+			return #vim.api.nvim_tabpage_list_wins(0) == 1
+		end, 10)
+	end)
+
+	local split_mappings = {
+		{ lhs = "<leader>sv", rhs = ":vsplit<CR>", desc = "Split window vertically" },
+		{ lhs = "<leader>sh", rhs = ":split<CR>", desc = "Split window horizontally" },
+		{ lhs = "<leader>se", rhs = "<C-w>=", desc = "Equalize split sizes" },
+		{ lhs = "<leader>sx", rhs = ":close<CR>", desc = "Close current split" },
+	}
+
+	for _, mapping in ipairs(split_mappings) do
+		it(
+			"given normal mode, when inspecting the " .. mapping.lhs .. " mapping, then it maps to " .. mapping.rhs,
+			function()
+				local map_info = vim.fn.maparg(mapping.lhs, "n", false, true)
+				assert.is_not_nil(map_info)
+				assert.are.same(mapping.rhs, map_info.rhs)
+				assert.are.same(mapping.desc, map_info.desc)
+			end
+		)
+	end
+
+	it("given snacks.nvim configuration, when Neovim starts, then indent, picker, and zen are enabled", function()
+		local snacks = require("snacks")
+		assert.is_true(snacks.did_setup)
+		assert.is_true(snacks.config.indent.enable)
+		assert.is_true(snacks.config.picker.enabled)
+		assert.is_true(snacks.config.zen.enabled)
+	end)
+
+	it(
+		"given normal mode, when inspecting the <leader>sz mapping, then it registers toggle split zoom callback",
+		function()
+			local map_info = vim.fn.maparg("<leader>sz", "n", false, true)
+			assert.is_not_nil(map_info)
+			assert.are.equal("function", type(map_info.callback))
+			assert.are.equal("Toggle split zoom", map_info.desc)
+		end
+	)
+
+	it(
+		"given a split layout, when invoking <leader>sz, then Snacks.zen.zoom opens a full-width floating zoom window",
+		function()
+			vim.cmd("vsplit")
+			local map_info = vim.fn.maparg("<leader>sz", "n", false, true)
+
+			map_info.callback()
+
+			local zwin = require("snacks").zen.win
+			assert.is_not_nil(zwin)
+			assert.is_true(zwin:valid())
+			assert.are.equal(zwin.win, vim.api.nvim_get_current_win())
+			assert.are.equal("editor", vim.api.nvim_win_get_config(zwin.win).relative)
+			assert.are.equal(vim.o.columns, vim.api.nvim_win_get_width(zwin.win))
+		end
+	)
+
+	it(
+		"given an active zoom window, when invoking <leader>sz again, then the zoom window closes and splits are restored",
+		function()
+			vim.cmd("vsplit")
+			local orig_wins = vim.api.nvim_tabpage_list_wins(0)
+			local map_info = vim.fn.maparg("<leader>sz", "n", false, true)
+			map_info.callback()
+			assert.is_not_nil(require("snacks").zen.win)
+
+			map_info.callback()
+
+			assert.is_nil(require("snacks").zen.win)
+			local restored = vim.wait(500, function()
+				return #vim.api.nvim_tabpage_list_wins(0) == #orig_wins
+			end, 10)
+			assert.is_true(restored)
+			assert.are.same(orig_wins, vim.api.nvim_tabpage_list_wins(0))
+		end
+	)
+end)
