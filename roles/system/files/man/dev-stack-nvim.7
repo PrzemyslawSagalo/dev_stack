@@ -17,6 +17,10 @@ keymap configuration:
 .B <leader>h, <leader>j, <leader>k, <leader>l
 Move between windows left, down, up, and right.
 .TP
+.B <leader>sv, <leader>sh, <leader>se, <leader>sx
+Split the window vertically or horizontally, equalize split sizes, or close the
+current split.
+.TP
 .B <leader>y, <leader>p, <leader>P
 In normal mode, yank to, paste from, or paste before from the system
 clipboard. In visual mode,
@@ -100,6 +104,9 @@ LSP: show diagnostic details in a float, or invoke a code action.
 .B <leader>gd
 Toggle inline Git diff overlay for the current buffer.
 .TP
+.B <leader>sz
+Snacks: toggle zoom on the current split.
+.TP
 .B <leader>cc
 Toggle a comment on the current line in normal mode or the selection in
 visual mode.
@@ -128,7 +135,10 @@ indentation with spaces, smart indent, incremental search without persistent
 search highlighting, no line wrapping or swap file, persistent undo, a
 sign column, and terminal true color. Automatic file reload is enabled with
 a 200 ms update time. The system clipboard uses OSC 52; over SSH or tmux,
-paste uses the cached copied text.
+paste uses the cached copied text. New vertical and horizontal splits open to the
+right and below the current window, respectively, and a
+.B VimResized
+autocommand automatically equalizes split sizes when the terminal resizes.
 .SH "SEE ALSO"
 .BR dev-stack (7),
 .BR dev-stack-tools (7),

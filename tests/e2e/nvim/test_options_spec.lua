@@ -45,6 +45,54 @@ describe("neovim core options", function()
 		it("given the core options, when reading termguicolors, then it is true", function()
 			assert.is_true(vim.opt.termguicolors:get())
 		end)
+
+		it("given the core options, when reading splitright, then it is true", function()
+			assert.is_true(vim.opt.splitright:get())
+		end)
+
+		it("given the core options, when reading splitbelow, then it is true", function()
+			assert.is_true(vim.opt.splitbelow:get())
+		end)
+	end)
+
+	describe("split placement and resize autocmd", function()
+		after_each(function()
+			vim.cmd("silent! only!")
+		end)
+
+		it("given a single window, when executing :vsplit, then the new split opens to the right", function()
+			local orig_win = vim.api.nvim_get_current_win()
+			local orig_pos = vim.api.nvim_win_get_position(orig_win)
+
+			vim.cmd("vsplit")
+
+			local new_win = vim.api.nvim_get_current_win()
+			local new_pos = vim.api.nvim_win_get_position(new_win)
+			assert.is_true(new_pos[2] > orig_pos[2])
+		end)
+
+		it("given a single window, when executing :split, then the new split opens below", function()
+			local orig_win = vim.api.nvim_get_current_win()
+			local orig_pos = vim.api.nvim_win_get_position(orig_win)
+
+			vim.cmd("split")
+
+			local new_win = vim.api.nvim_get_current_win()
+			local new_pos = vim.api.nvim_win_get_position(new_win)
+			assert.is_true(new_pos[1] > orig_pos[1])
+		end)
+
+		it("given unequal vertical splits, when VimResized fires, then split widths are equalized", function()
+			local win1 = vim.api.nvim_get_current_win()
+			vim.cmd("vsplit")
+			local win2 = vim.api.nvim_get_current_win()
+			vim.api.nvim_win_set_width(win1, 10)
+			assert.is_true(math.abs(vim.api.nvim_win_get_width(win1) - vim.api.nvim_win_get_width(win2)) > 1)
+
+			vim.api.nvim_exec_autocmds("VimResized", {})
+
+			assert.is_true(math.abs(vim.api.nvim_win_get_width(win1) - vim.api.nvim_win_get_width(win2)) <= 1)
+		end)
 	end)
 
 	describe("clipboard configuration", function()

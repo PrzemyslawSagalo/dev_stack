@@ -117,3 +117,13 @@ vim.api.nvim_create_autocmd({ "FileType", "BufWritePre" }, {
 		vim.opt_local.undofile = false
 	end,
 })
+
+-- Equalize split sizes on terminal resize
+local window_resize_group = vim.api.nvim_create_augroup("WindowResize", { clear = true })
+vim.api.nvim_create_autocmd("VimResized", {
+	group = window_resize_group,
+	desc = "Equalize split sizes on terminal resize",
+	callback = function()
+		vim.cmd("wincmd =")
+	end,
+})
