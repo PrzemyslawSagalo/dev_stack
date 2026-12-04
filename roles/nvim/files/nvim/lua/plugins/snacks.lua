@@ -5,7 +5,13 @@ return {
 			indent = {
 				enable = true,
 			},
+			input = {
+				enabled = true,
+			},
 			picker = {
+				enabled = true,
+			},
+			terminal = {
 				enabled = true,
 			},
 		},
