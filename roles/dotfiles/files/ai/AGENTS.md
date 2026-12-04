@@ -33,4 +33,5 @@
   - `standards/ci-cd.md` — `ci-gate` aggregator job and GitHub branch protection policy.
   - `standards/infrastructure.md` — 12-Factor `infrastructure/` layout and secret management.
   - `standards/python-testing.md` — `pytest` + `assertpy`, deep data verification, strict per-method isolation.
+  - `standards/visual-identity.md` — Visual identity rules, dark-first surface hierarchy, semantic palette discipline, and `brand-identity` skill.
   - `standards/workflow.md` — Ground truth verification and holistic issue deduplication.
