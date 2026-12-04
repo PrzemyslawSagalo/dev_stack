@@ -188,6 +188,8 @@ Session.vim
 *.crt
 *credential*
 *token*
+!roles/dotfiles/files/ai/skills/brand-identity/tokens.json
+!roles/dotfiles/files/ai/skills/brand-identity/tokens.css
 *secret*
 id_rsa*
 id_ed25519*
