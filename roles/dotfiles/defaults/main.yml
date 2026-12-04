@@ -11,6 +11,7 @@ dotfiles_ai_allowed_commands:
   - git mv
   - git stash
   - git fetch
+  - git push
   - python
   - python3
   - venv/bin/python
@@ -42,7 +43,10 @@ dotfiles_ai_allowed_commands:
   - sleep
 
 dotfiles_ai_denied_commands:
-  - git push
+  - git push origin main
+  - git push origin master
+  - git push --force
+  - git push -f
   - rm -rf
   - rm -fr
   - sudo
