@@ -66,6 +66,10 @@
 - name: Import Antigravity CLI tasks
   ansible.builtin.import_tasks: antigravity.yml
 
+- name: Import OpenCode CLI tasks
+  ansible.builtin.import_tasks: opencode.yml
+  tags: opencode
+
 - name: Import yq tasks
   ansible.builtin.import_tasks: yq.yml
   tags:
