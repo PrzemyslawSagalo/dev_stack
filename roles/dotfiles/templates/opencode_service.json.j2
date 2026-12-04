@@ -1,0 +1,2 @@
+{% set service = dotfiles_opencode_service_content.content | default('e30=') | b64decode | from_json %}
+{{ service | combine({'disabled': true}) | to_nice_json(indent=2, sort_keys=false) }}

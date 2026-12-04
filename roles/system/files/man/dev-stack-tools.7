@@ -79,8 +79,12 @@ Google Antigravity CLI.
 .B opencode
 OpenCode AI coding agent CLI (version 2.4.4), configured via
 .I ~/.config/opencode/opencode.json
-with shared MCP servers and command permission rules. Reuse a GitHub Copilot
-license with
+with shared MCP servers, command permission rules, and fail-closed default
+provider policies (allowing only
+.B github-copilot
+while denying all other providers and
+.B agy
+shell execution). Reuse a GitHub Copilot license with
 .BR "opencode auth login github-copilot" ,
 or configure BYOC providers via
 .B ANTHROPIC_API_KEY
@@ -95,6 +99,59 @@ or
 .B GOOGLE_VERTEX_PROJECT
 (
 .BR google-vertex ).
+Three profile directories under
+.I ~/.config/opencode/profiles/
+switch provider policies and permissions via
+.BR OPENCODE_CONFIG_DIR :
+.B copilot
+(client-safe Copilot-only profile with
+.B agy
+denied),
+.B agy-copilot
+(allows
+.BR github-copilot ,
+.BR anthropic ,
+.BR google ,
+and
+.BR google-vertex ,
+enables
+.B "agy -p"
+and
+.B "agy models"
+without
+.BR --dangerously-skip-permissions ,
+adds the
+.B /agy
+slash command delegating to
+.BR "/usr/local/bin/agy -p" ,
+and loads
+.I agy-delegation.md
+instructions to automatically delegate complex tasks and support
+.B "--model <id>"
+selection via
+.BR "agy models" ),
+and
+.B byoc
+(denies
+.B github-copilot
+and
+.BR agy ,
+allowing only BYOC providers). Each profile directory includes its own rendered
+.I opencode.json
+and symlinks to shared AI configuration. Switch profiles in the current shell
+with
+.B "ocp [profile]"
+(see
+.BR dev-stack-shell (7)),
+or automatically per directory with
+.B direnv
+in
+.I .envrc
+via
+.B "export OPENCODE_CONFIG_DIR=\(dq$HOME/.config/opencode/profiles/agy-copilot\(dq"
+(client repositories need no OpenCode entry because
+.B copilot
+is the fail-closed default).
 OpenCode v2.4.4 has no native Antigravity integration or ACP client support
 (it exposes only an ACP server via
 .BR "opencode acp" );

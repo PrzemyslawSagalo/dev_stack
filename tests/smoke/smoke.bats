@@ -134,21 +134,70 @@ setup() {
     assert_success
 }
 
+@test "given deployed bash aliases, when sourced in bash, then ocp function is defined" {
+    run bash -c 'source "$HOME/.bash_aliases" && declare -F ocp'
+    assert_success
+}
+
 @test "given deployed Antigravity settings, when parsed as json, then permissions and trusted workspaces exist" {
     run jq -e '.permissions.allow and .permissions.deny and .trustedWorkspaces' "$HOME/.gemini/antigravity-cli/settings.json"
     assert_success
 }
 
-@test "given deployed opencode settings, when inspecting permissions, then secure mode and v2 rules exist" {
-    assert_file_exists "$HOME/.config/opencode/opencode.json"
-    assert_file_permission 600 "$HOME/.config/opencode/opencode.json"
-    run jq -e '(has("permission") | not) and (.permissions | type == "array") and any(.permissions[]; .action == "edit" and .resource == "*" and .effect == "allow") and any(.permissions[]; .action == "external_directory" and .resource == "*" and .effect == "ask") and any(.permissions[]; .action == "shell" and .resource == "*" and .effect == "ask") and any(.permissions[]; .action == "shell" and .effect == "deny") and (.permissions[-1].action == "shell" and .permissions[-1].effect == "deny")' "$HOME/.config/opencode/opencode.json"
+@test "given deployed opencode configs, when inspecting opencode.json, then base and profiles exist with 0600 permissions and valid policies" {
+    for dir in "$HOME/.config/opencode" "$HOME/.config/opencode/profiles/copilot" "$HOME/.config/opencode/profiles/agy-copilot" "$HOME/.config/opencode/profiles/byoc"; do
+        assert_file_exists "$dir/opencode.json"
+        assert_file_permission 600 "$dir/opencode.json"
+        run jq -e '(has("permission") | not) and (.permissions | type == "array" and length > 0) and (.policies | type == "array" and length > 0)' "$dir/opencode.json"
+        assert_success
+    done
+    run jq -e 'any(.policies[]; .action == "provider.use" and .resource == "github-copilot" and .effect == "allow") | not' "$HOME/.config/opencode/profiles/byoc/opencode.json"
     assert_success
 }
 
 @test "given deployed opencode settings, when inspecting mcp servers, then atlassian server is derived from shared config" {
     run jq -e '.mcp.servers.atlassian.type == "local" and .mcp.servers.atlassian.command[0] == "uvx" and .mcp.servers.atlassian.environment.JIRA_URL == "{env:JIRA_URL}"' "$HOME/.config/opencode/opencode.json"
     assert_success
+}
+
+@test "given deployed opencode directories, when checking shared symlinks, then base and profiles link to ~/.config/ai" {
+    for dir in "$HOME/.config/opencode" "$HOME/.config/opencode/profiles/copilot" "$HOME/.config/opencode/profiles/agy-copilot" "$HOME/.config/opencode/profiles/byoc"; do
+        assert_symlink_to "$HOME/.config/ai/skills" "$dir/skills"
+        assert_symlink_to "$HOME/.config/ai/standards" "$dir/standards"
+        assert_symlink_to "$HOME/.config/ai/agents" "$dir/agents"
+        assert_symlink_to "$HOME/.config/ai/commands" "$dir/commands"
+        assert_symlink_to "$HOME/.config/ai/AGENTS.md" "$dir/AGENTS.md"
+    done
+}
+
+@test "given deployed opencode profiles, when inspecting commands, then agy command is defined only in agy-copilot profile" {
+    run jq -e '.commands.agy.template | type == "string" and length > 0' "$HOME/.config/opencode/profiles/agy-copilot/opencode.json"
+    assert_success
+    for dir in "$HOME/.config/opencode" "$HOME/.config/opencode/profiles/copilot" "$HOME/.config/opencode/profiles/byoc"; do
+        run jq -e '.commands.agy' "$dir/opencode.json"
+        assert_failure
+    done
+}
+
+@test "given deployed opencode profiles, when inspecting agy delegation instructions, then agy-delegation.md is configured only in agy-copilot profile" {
+    local agy_dir="$HOME/.config/opencode/profiles/agy-copilot"
+    assert_file_exists "$agy_dir/agy-delegation.md"
+    run jq -e --arg path "$agy_dir/agy-delegation.md" '.instructions | index($path) != null' "$agy_dir/opencode.json"
+    assert_success
+    for dir in "$HOME/.config/opencode" "$HOME/.config/opencode/profiles/copilot" "$HOME/.config/opencode/profiles/byoc"; do
+        assert_file_not_exists "$dir/agy-delegation.md"
+        run jq -e --arg path "$dir/agy-delegation.md" '(.instructions // []) | index($path) == null' "$dir/opencode.json"
+        assert_success
+    done
+}
+
+@test "given deployed opencode service configs, when inspecting service.json, then shared daemon is disabled with 0600 permissions" {
+    for dir in "$HOME/.config/opencode" "$HOME/.config/opencode/profiles/copilot" "$HOME/.config/opencode/profiles/agy-copilot" "$HOME/.config/opencode/profiles/byoc"; do
+        assert_file_exists "$dir/service.json"
+        assert_file_permission 600 "$dir/service.json"
+        run jq -e '.disabled == true' "$dir/service.json"
+        assert_success
+    done
 }
 
 @test "GitHub Copilot CLI symlinks to ~/.config/ai exist" {
@@ -168,14 +217,6 @@ setup() {
     assert_symlink_to "$HOME/.config/ai/mcp-config.json" "$HOME/.gemini/config/mcp_config.json"
     assert_symlink_to "$HOME/.config/ai/AGENTS.md" "$HOME/.gemini/config/GEMINI.md"
     assert_symlink_to "$HOME/.config/ai/AGENTS.md" "$HOME/.gemini/config/AGENTS.md"
-}
-
-@test "OpenCode symlinks to ~/.config/ai exist" {
-    assert_symlink_to "$HOME/.config/ai/skills" "$HOME/.config/opencode/skills"
-    assert_symlink_to "$HOME/.config/ai/standards" "$HOME/.config/opencode/standards"
-    assert_symlink_to "$HOME/.config/ai/agents" "$HOME/.config/opencode/agents"
-    assert_symlink_to "$HOME/.config/ai/commands" "$HOME/.config/opencode/commands"
-    assert_symlink_to "$HOME/.config/ai/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
 }
 
 @test "PYENV_ROOT is exported in user profile" {

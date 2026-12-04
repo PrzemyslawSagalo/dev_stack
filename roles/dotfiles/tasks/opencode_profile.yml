@@ -1,0 +1,69 @@
+---
+- name: Ensure OpenCode directory exists
+  ansible.builtin.file:
+    path: "{{ opencode_target.dest_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Symlink shared AI configuration to OpenCode directory
+  ansible.builtin.file:
+    src: "{{ ansible_env.HOME }}/.config/ai/{{ item }}"
+    dest: "{{ opencode_target.dest_dir }}/{{ item }}"
+    state: link
+    force: true
+  loop:
+    - skills
+    - standards
+    - agents
+    - commands
+    - AGENTS.md
+
+- name: Check existing OpenCode configuration
+  ansible.builtin.stat:
+    path: "{{ opencode_target.dest_dir }}/opencode.json"
+  register: dotfiles_opencode_settings_stat
+
+- name: Read existing OpenCode configuration
+  ansible.builtin.slurp:
+    src: "{{ opencode_target.dest_dir }}/opencode.json"
+  register: dotfiles_opencode_settings_content
+  when: dotfiles_opencode_settings_stat.stat.exists
+
+- name: Deploy Antigravity delegation instructions when agy print is allowed
+  ansible.builtin.copy:
+    src: opencode/agy-delegation.md
+    dest: "{{ opencode_target.dest_dir }}/agy-delegation.md"
+    mode: "0644"
+  when: opencode_target.profile.allow_agy_print
+
+- name: Remove Antigravity delegation instructions when agy print is disallowed
+  ansible.builtin.file:
+    path: "{{ opencode_target.dest_dir }}/agy-delegation.md"
+    state: absent
+  when: not opencode_target.profile.allow_agy_print
+
+- name: Render OpenCode permissions and MCP configuration
+  ansible.builtin.template:
+    src: opencode.json.j2
+    dest: "{{ opencode_target.dest_dir }}/opencode.json"
+    mode: "0600"
+  vars:
+    opencode_profile: "{{ opencode_target.profile }}"
+    opencode_delegation_file: "{{ opencode_target.dest_dir }}/agy-delegation.md"
+
+- name: Check existing OpenCode service configuration
+  ansible.builtin.stat:
+    path: "{{ opencode_target.dest_dir }}/service.json"
+  register: dotfiles_opencode_service_stat
+
+- name: Read existing OpenCode service configuration
+  ansible.builtin.slurp:
+    src: "{{ opencode_target.dest_dir }}/service.json"
+  register: dotfiles_opencode_service_content
+  when: dotfiles_opencode_service_stat.stat.exists
+
+- name: Disable shared OpenCode background service for config directory
+  ansible.builtin.template:
+    src: opencode_service.json.j2
+    dest: "{{ opencode_target.dest_dir }}/service.json"
+    mode: "0600"

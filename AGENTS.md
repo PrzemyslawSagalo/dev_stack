@@ -11,7 +11,10 @@
 
 ### Testing Rules
 
-- **Strict Tier Separation:** Never mix unit, smoke, CLI E2E, or Neovim E2E tests across tier directories.
+- **Strict Tier Separation:** Never mix unit, smoke, CLI E2E, or Neovim E2E tests across tier directories:
+  - Pure shell/script logic and any test using synthetic/mocked `HOME` or fixtures belong strictly in `tests/unit` — never in `tests/e2e/cli` (zero mocks).
+  - `tests/smoke` checks deployed presence, permissions, symlinks, and basic structural validity only — never exact JSON array indices, prompt-prose substrings, or behaviors already proven in `tests/e2e/cli`.
+  - Avoid redundant cold-starts of heavy runtimes for identical/unobservable cases, and run CWD/Git-sensitive CLI assertions (e.g., prompt renderers) inside `$BATS_TEST_TMPDIR` so repository paths or branch names cannot cause flakes.
 - **Bats Suites (`tests/unit`, `tests/smoke`, `tests/e2e/cli`):** Always load `bats-support`, `bats-assert`, and `bats-file` via `bats_load_library` and use `$BATS_TEST_TMPDIR` for temporary paths. Exclusively use official library assertions (`assert_success`, `assert_failure`, `assert_output`, `assert_file_exists`, `assert_file_not_empty`, `assert_dir_exists`, `assert_dir_not_exists`, `assert_file_permission`, `assert_symlink_to`); never write custom `assert_*` wrappers or raw `[ "$status" ... ]`, `[[ "$output" ... ]]`, or `readlink -f` checks.
 - **Neovim E2E (`tests/e2e/nvim`):** Test against real installed plugins (`vim-bbye`, `copilot.vim`, `nvim-dap`, `nvim-dap-ui`, etc.) using standard Busted assertions (`assert.are.same`, `assert.are.equal`, `assert.is_true`, `assert.is_not_nil`); for keymaps bound directly to plugin or module functions (DAP, Telescope, LSP), assert direct function identity (`assert.are.equal(target_fn, map_info.callback)`).
 - **No Legacy Cleanup Tests:** Never write unit, smoke, or E2E tests for legacy migration or orphan cleanup tasks in `roles/cleanup`.

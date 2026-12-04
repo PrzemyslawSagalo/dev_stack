@@ -1,3 +1,4 @@
+{% set profile = opencode_profile | default(dotfiles_opencode_profiles['copilot']) %}
 {% set raw_settings = dotfiles_opencode_settings_content.content | default('e30=') | b64decode | from_json %}
 {% set legacy_permission = raw_settings.get('permission') %}
 {% set wildcard_permissions = [] %}
@@ -19,7 +20,29 @@
 {% endfor %}
 {% endif %}
 {% set settings = {'$schema': 'https://opencode.ai/config.json'} | combine(raw_settings) %}
-{% set settings = settings | dict2items | rejectattr('key', 'equalto', 'permission') | items2dict %}
+{% set existing_commands = settings.get('commands', {}) if settings.get('commands') is mapping else {} %}
+{% set merged_commands = existing_commands | dict2items | rejectattr('key', 'equalto', 'agy') | items2dict %}
+{% if profile.allow_agy_print %}
+{% set agy_command_template = "Delegate the literal user prompt below to Google Antigravity CLI without shell expansion and without passing `--dangerously-skip-permissions`. Pass the prompt verbatim using a single-quoted heredoc (choosing a delimiter not present in the prompt) such as `/usr/local/bin/agy -p \"$(cat <<'AGY_PROMPT'\n<literal prompt>\nAGY_PROMPT\n)\" --output-format text` (adding `--model <id>` after `-p` when a model is specified; run `/usr/local/bin/agy models` if needed to discover available model IDs), then return the result concisely.\n\nPrompt:\n$ARGUMENTS" %}
+{% set merged_commands = merged_commands | combine({
+  'agy': {
+    'description': 'Delegate a prompt to Google Antigravity CLI (agy)',
+    'template': agy_command_template
+  }
+}) %}
+{% endif %}
+{% set delegation_file = opencode_delegation_file | default('') %}
+{% set existing_instructions = settings.get('instructions', []) if (settings.get('instructions') is sequence and settings.get('instructions') is not string) else [] %}
+{% set merged_instructions = [] %}
+{% for instr in existing_instructions %}
+{% if instr is string and (not delegation_file or instr != delegation_file) and instr not in merged_instructions %}
+{% set _ = merged_instructions.append(instr) %}
+{% endif %}
+{% endfor %}
+{% if profile.allow_agy_print and delegation_file %}
+{% set _ = merged_instructions.append(delegation_file) %}
+{% endif %}
+{% set settings = settings | dict2items | rejectattr('key', 'in', ['permission', 'commands', 'instructions']) | items2dict %}
 {% set managed_allow_rules = [
   {'action': 'edit', 'resource': '*', 'effect': 'allow'},
   {'action': 'external_directory', 'resource': '*', 'effect': 'ask'},
@@ -30,10 +53,29 @@
 {% set _ = managed_allow_rules.append({'action': 'shell', 'resource': command ~ ' *', 'effect': 'allow'}) %}
 {% endfor %}
 {% set managed_deny_rules = [] %}
-{% for command in dotfiles_ai_denied_commands %}
+{% for command in dotfiles_ai_denied_commands + ['agy', '/usr/local/bin/agy'] %}
 {% set _ = managed_deny_rules.append({'action': 'shell', 'resource': command, 'effect': 'deny'}) %}
 {% set _ = managed_deny_rules.append({'action': 'shell', 'resource': command ~ ' *', 'effect': 'deny'}) %}
 {% endfor %}
+{% if profile.allow_agy_print %}
+{% set _ = managed_deny_rules.append({'action': 'shell', 'resource': 'agy -p *', 'effect': 'allow'}) %}
+{% set _ = managed_deny_rules.append({'action': 'shell', 'resource': '/usr/local/bin/agy -p *', 'effect': 'allow'}) %}
+{% set _ = managed_deny_rules.append({'action': 'shell', 'resource': 'agy models', 'effect': 'allow'}) %}
+{% set _ = managed_deny_rules.append({'action': 'shell', 'resource': '/usr/local/bin/agy models', 'effect': 'allow'}) %}
+{% set _ = managed_deny_rules.append({'action': 'shell', 'resource': '*--dangerously-skip-permissions*', 'effect': 'deny'}) %}
+{% endif %}
+{% set managed_policies = [{'action': 'provider.use', 'resource': '*', 'effect': 'deny'}] %}
+{% for provider in profile.allowed_providers %}
+{% set _ = managed_policies.append({'action': 'provider.use', 'resource': provider, 'effect': 'allow'}) %}
+{% endfor %}
+{% set custom_policies = [] %}
+{% if settings.get('policies') is sequence and settings.get('policies') is not string %}
+{% for policy in settings.get('policies', []) %}
+{% if policy is mapping and policy.get('action') != 'provider.use' %}
+{% set _ = custom_policies.append(policy) %}
+{% endif %}
+{% endfor %}
+{% endif %}
 {% if settings.get('permissions') is sequence and settings.get('permissions') is not string %}
 {% for rule in settings.get('permissions', []) %}
 {% if rule is mapping %}
@@ -66,4 +108,15 @@
 {% set existing_mcp = settings.get('mcp', {}) %}
 {% set existing_servers = existing_mcp.get('servers', {}) %}
 {% set merged_mcp = existing_mcp | combine({'servers': existing_servers | combine(derived_mcp_servers, recursive=True)}) %}
-{{ settings | combine({'permissions': wildcard_permissions + managed_allow_rules + specific_custom_permissions + managed_deny_rules, 'mcp': merged_mcp}) | to_nice_json(indent=2, sort_keys=false) }}
+{% set output = settings | combine({
+  'policies': managed_policies + custom_policies,
+  'permissions': wildcard_permissions + managed_allow_rules + specific_custom_permissions + managed_deny_rules,
+  'mcp': merged_mcp
+}) %}
+{% if merged_commands | length > 0 %}
+{% set output = output | combine({'commands': merged_commands}) %}
+{% endif %}
+{% if merged_instructions | length > 0 %}
+{% set output = output | combine({'instructions': merged_instructions}) %}
+{% endif %}
+{{ output | to_nice_json(indent=2, sort_keys=false) }}
