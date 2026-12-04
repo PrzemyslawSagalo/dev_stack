@@ -78,6 +78,12 @@ setup() {
     assert_output --partial "GitHub Copilot CLI"
 }
 
+@test "given installed opencode, when checking version, then opencode prints version" {
+    run opencode --version
+    assert_success
+    assert_output --partial "opencode v"
+}
+
 @test "Tmux is installed and runnable (v3.8)" {
     run tmux -V
     assert_success
@@ -133,8 +139,15 @@ setup() {
     assert_success
 }
 
-@test "given deployed OpenCode settings, when parsed as json, then edit and bash permissions exist" {
-    run jq -e '.permission.edit and .permission.bash' "$HOME/.config/opencode/opencode.json"
+@test "given deployed opencode settings, when inspecting permissions, then secure mode and v2 rules exist" {
+    assert_file_exists "$HOME/.config/opencode/opencode.json"
+    assert_file_permission 600 "$HOME/.config/opencode/opencode.json"
+    run jq -e '(has("permission") | not) and (.permissions | type == "array") and any(.permissions[]; .action == "edit" and .resource == "*" and .effect == "allow") and any(.permissions[]; .action == "external_directory" and .resource == "*" and .effect == "ask") and any(.permissions[]; .action == "shell" and .resource == "*" and .effect == "ask") and any(.permissions[]; .action == "shell" and .effect == "deny") and (.permissions[-1].action == "shell" and .permissions[-1].effect == "deny")' "$HOME/.config/opencode/opencode.json"
+    assert_success
+}
+
+@test "given deployed opencode settings, when inspecting mcp servers, then atlassian server is derived from shared config" {
+    run jq -e '.mcp.servers.atlassian.type == "local" and .mcp.servers.atlassian.command[0] == "uvx" and .mcp.servers.atlassian.environment.JIRA_URL == "{env:JIRA_URL}"' "$HOME/.config/opencode/opencode.json"
     assert_success
 }
 

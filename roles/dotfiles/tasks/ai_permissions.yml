@@ -39,7 +39,7 @@
   register: dotfiles_opencode_settings_content
   when: dotfiles_opencode_settings_stat.stat.exists
 
-- name: Render OpenCode bash command permissions
+- name: Render OpenCode permissions and MCP configuration
   ansible.builtin.template:
     src: opencode.json.j2
     dest: "{{ ansible_env.HOME }}/.config/opencode/opencode.json"

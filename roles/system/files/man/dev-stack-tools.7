@@ -76,6 +76,32 @@ GitHub Copilot CLI.
 .B agy
 Google Antigravity CLI.
 .TP
+.B opencode
+OpenCode AI coding agent CLI (version 2.4.4), configured via
+.I ~/.config/opencode/opencode.json
+with shared MCP servers and command permission rules. Reuse a GitHub Copilot
+license with
+.BR "opencode auth login github-copilot" ,
+or configure BYOC providers via
+.B ANTHROPIC_API_KEY
+(
+.BR anthropic ),
+.B GOOGLE_GENERATIVE_AI_API_KEY
+or
+.B GEMINI_API_KEY
+(
+.BR google ),
+or
+.B GOOGLE_VERTEX_PROJECT
+(
+.BR google-vertex ).
+OpenCode v2.4.4 has no native Antigravity integration or ACP client support
+(it exposes only an ACP server via
+.BR "opencode acp" );
+use
+.B agy
+directly for Antigravity-hosted sessions.
+.TP
 .B skillspector
 NVIDIA SkillSpector security scanner for AI agent skills and MCP configurations.
 .TP
