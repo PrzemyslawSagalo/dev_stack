@@ -22,25 +22,23 @@
     dest: "{{ ansible_env.HOME }}/.gemini/antigravity-cli/settings.json"
     mode: "0600"
 
-- name: Ensure OpenCode configuration directory exists
+- name: Ensure OpenCode profiles parent directory exists
   ansible.builtin.file:
-    path: "{{ ansible_env.HOME }}/.config/opencode"
+    path: "{{ ansible_env.HOME }}/.config/opencode/profiles"
     state: directory
     mode: "0755"
 
-- name: Check existing OpenCode configuration
-  ansible.builtin.stat:
-    path: "{{ ansible_env.HOME }}/.config/opencode/opencode.json"
-  register: dotfiles_opencode_settings_stat
-
-- name: Read existing OpenCode configuration
-  ansible.builtin.slurp:
-    src: "{{ ansible_env.HOME }}/.config/opencode/opencode.json"
-  register: dotfiles_opencode_settings_content
-  when: dotfiles_opencode_settings_stat.stat.exists
-
-- name: Render OpenCode permissions and MCP configuration
-  ansible.builtin.template:
-    src: opencode.json.j2
-    dest: "{{ ansible_env.HOME }}/.config/opencode/opencode.json"
-    mode: "0600"
+- name: Deploy OpenCode default and profile configurations
+  ansible.builtin.include_tasks: opencode_profile.yml
+  loop:
+    - dest_dir: "{{ ansible_env.HOME }}/.config/opencode"
+      profile: "{{ dotfiles_opencode_profiles['copilot'] }}"
+    - dest_dir: "{{ ansible_env.HOME }}/.config/opencode/profiles/copilot"
+      profile: "{{ dotfiles_opencode_profiles['copilot'] }}"
+    - dest_dir: "{{ ansible_env.HOME }}/.config/opencode/profiles/agy-copilot"
+      profile: "{{ dotfiles_opencode_profiles['agy-copilot'] }}"
+    - dest_dir: "{{ ansible_env.HOME }}/.config/opencode/profiles/byoc"
+      profile: "{{ dotfiles_opencode_profiles['byoc'] }}"
+  loop_control:
+    loop_var: opencode_target
+    label: "{{ opencode_target.dest_dir }}"

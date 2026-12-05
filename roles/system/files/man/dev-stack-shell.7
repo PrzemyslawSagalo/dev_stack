@@ -80,6 +80,24 @@ opens a new tmux window rooted in the current directory.
 sources
 .I .env
 with automatic exporting enabled while it is read.
+.PP
+.B ocp
+is a shell function with the signature
+.BR "ocp [profile]" .
+With a profile name (such as
+.BR copilot ,
+.BR agy-copilot ,
+or
+.BR byoc ),
+it validates the profile directory under
+.I ~/.config/opencode/profiles/
+and exports
+.BR OPENCODE_CONFIG_DIR .
+With no arguments it unsets
+.BR OPENCODE_CONFIG_DIR ,
+returning
+.B opencode
+to the fail-closed default configuration.
 .SH "SEE ALSO"
 .BR dev-stack (7),
 .BR dev-stack-tools (7),

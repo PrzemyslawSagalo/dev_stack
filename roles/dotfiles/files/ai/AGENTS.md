@@ -22,6 +22,7 @@
 - **One Behavior per Test:** Verify a single behavior per test case; do not bundle multiple scenarios into one test.
 - **`Given-When-Then` Convention:** Encode Given-When-Then in the test name: `given <state>, when <action>, then <outcome>` (lowercase, one behavior per test); never generic labels (`Scenario A`, `Test 1`) and never `# Given`/`# When`/`# Then` comments or numbered step comments. In Lua Busted, nest `describe("given ...")` > `describe("when ...")` > `it("then ...")` only when several tests share the same Given/When; otherwise use one full-sentence name. Keep trivial single-assertion checks concise.
 - **Framework Assertions & Isolation Only:** Exclusively use native framework assertion libraries and built-in isolation mechanisms (`bats-support` + `bats-assert` + `bats-file` + `$BATS_TEST_TMPDIR` for Bats; `assertpy` + `pytest` fixtures for Python; `luassert` + Neovim APIs for Busted/Lua). Never define custom `assert_*`/`verify_*`/`check_*` wrappers or raw `[ "$status" -eq 0 ]`, `[ -L ... ]`, or `readlink -f` checks when a library function exists.
+- **`No Brittle or Redundant Tests:`** Never assert LLM prompt prose, exact error-message wording, or hardcoded array indices; keep pure logic and mocked/synthetic-state tests in fast unit suites rather than slow E2E suites, and isolate CWD/Git-sensitive assertions in a clean temp directory.
 
 ## Git
 - **Conventional Commits:** Draft commit messages using the `conventional-commit` skill.

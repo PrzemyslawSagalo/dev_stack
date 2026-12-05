@@ -50,3 +50,22 @@ dotfiles_ai_denied_commands:
   - rm -rf
   - rm -fr
   - sudo
+
+dotfiles_opencode_profiles:
+  copilot:
+    allowed_providers:
+      - github-copilot
+    allow_agy_print: false
+  agy-copilot:
+    allowed_providers:
+      - github-copilot
+      - anthropic
+      - google
+      - google-vertex
+    allow_agy_print: true
+  byoc:
+    allowed_providers:
+      - anthropic
+      - google
+      - google-vertex
+    allow_agy_print: false

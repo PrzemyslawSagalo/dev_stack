@@ -98,3 +98,39 @@ alias nv='nvim .'
 
 # Google Anty Gravity
 alias agyyolo='agy --dangerously-skip-permissions'
+
+# OpenCode
+ocp() {
+    if [ "$#" -eq 0 ]; then
+        unset OPENCODE_CONFIG_DIR
+        return 0
+    fi
+
+    if [ "$#" -eq 1 ] && { [ "$1" = "-h" ] || [ "$1" = "--help" ]; }; then
+        echo "Usage: ocp [profile]"
+        echo "Profiles: copilot, agy-copilot, byoc (no args resets to default fail-closed copilot)"
+        return 0
+    fi
+
+    unset OPENCODE_CONFIG_DIR
+
+    if [ "$#" -gt 1 ]; then
+        echo "Usage: ocp [profile]" >&2
+        return 1
+    fi
+
+    case "$1" in
+        "" | . | */* | *..*)
+            echo "Error: invalid OpenCode profile '$1'" >&2
+            return 1
+            ;;
+    esac
+
+    local profile_dir="$HOME/.config/opencode/profiles/$1"
+    if [ ! -r "$profile_dir/opencode.json" ] || [ ! -s "$profile_dir/opencode.json" ]; then
+        echo "Error: invalid or incomplete OpenCode profile '$1' (expected readable non-empty $profile_dir/opencode.json)" >&2
+        return 1
+    fi
+
+    export OPENCODE_CONFIG_DIR="$profile_dir"
+}

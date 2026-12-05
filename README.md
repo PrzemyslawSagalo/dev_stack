@@ -68,9 +68,9 @@ ansible-playbook setup.yml
 | **Runtimes & Compilers**<br>[`roles/system`](roles/system) | Multi-version Python, C++, Java, Go, and Node.js. | Eliminates dependency conflicts by pre-compiling headers. |
 | **Containers**<br>[`roles/system`](roles/system) | Docker CE and Docker Compose v2. | Enables rootless container execution for dev/prod parity. |
 | **Cloud & Cluster CLI**<br>[`roles/system`](roles/system) | AWS CLI v2, GitHub CLI (`gh`), Helm, and OpenShift (`oc`). | Provides verified, cryptographically checked cloud toolchains. |
-| **Terminal & Core CLI**<br>[`roles/system`](roles/system) | `tmux`, `ripgrep`, `fzf`, `fd`, `zoxide`, `bat`, `lazygit`, `tree-sitter`, `jq`, `yq`, `htop`, `try`, `direnv`, `uv` / `uvx`, `starship`, `agy`. | Accelerates navigation, Git workflows, and terminal productivity. |
+| **Terminal & Core CLI**<br>[`roles/system`](roles/system) | `tmux`, `ripgrep`, `fzf`, `fd`, `zoxide`, `bat`, `lazygit`, `tree-sitter`, `jq`, `yq`, `htop`, `try`, `direnv`, `uv` / `uvx`, `starship`, `agy`, `copilot`, `opencode`. | Accelerates navigation, Git workflows, and terminal productivity. |
 | **Dotfiles & Shell**<br>[`roles/dotfiles`](roles/dotfiles) | `starship.toml`, `.bash_aliases`, `~/.config/bash/init.sh`, `.tmux.conf`, `~/.ssh/config`, `~/.gitconfig`, `~/.gitignore_global`, shared AI config (`~/.config/ai/`, [Visual Identity Preview](roles/dotfiles/files/ai/skills/brand-identity/PREVIEW.md)). | Ensures consistent shell behavior, prevents secret leaks, and enforces SkillSpector CI scans. |
-| **Editor (IDE)**<br>[`roles/nvim`](roles/nvim) | Neovim v0.12+ with LSP, Treesitter, DAP, and Copilot. | Delivers a high-performance editing and AI pair programming setup. |
+| **Editor (IDE)**<br>[`roles/nvim`](roles/nvim) | Neovim v0.12+ with LSP, Treesitter, DAP, Copilot, and OpenCode. | Delivers a high-performance editing and AI pair programming setup. |
 
 ---
 
@@ -143,11 +143,68 @@ export JIRA_INSTANCE_URL="https://yourcompany.atlassian.net"
 export JIRA_API_TOKEN="your-secure-token"
 ```
 
+#### 5. OpenCode AI Profile Switching
+```bash
+# Switch OpenCode provider policy and /agy access for this directory
+# (client repos need no entry because copilot is the fail-closed default)
+export OPENCODE_CONFIG_DIR="$HOME/.config/opencode/profiles/agy-copilot"
+```
+
+---
+
+## OpenCode Profiles & Safe `/agy` Delegation
+
+When `OPENCODE_CONFIG_DIR` is unset, `~/.config/opencode/opencode.json` runs **fail-closed** in `copilot` mode, keeping client repositories safe even with zero `.envrc` configuration.
+
+### Available Profiles
+
+| Profile | Use Case | Allowed Providers | `/agy` (`agy -p`) |
+| :--- | :--- | :--- | :--- |
+| `copilot` *(default)* | Client work & strict compliance | `github-copilot` | Denied |
+| `agy-copilot` | Personal work with Copilot + BYOC + Antigravity | `github-copilot`, `anthropic`, `google`, `google-vertex` | Allowed (auto-delegation + `agy -p *`, `agy models`; `--dangerously-skip-permissions` denied) |
+| `byoc` | Pure Bring-Your-Own-Key projects | `anthropic`, `google`, `google-vertex` | Denied |
+
+### 1. Authenticate Providers
+
+```bash
+opencode auth login github-copilot
+```
+
+For BYOC providers, authenticate with `opencode auth login anthropic` / `google` or export `ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` / `GEMINI_API_KEY`, or `GOOGLE_VERTEX_PROJECT`.
+
+### 2. Switch Profiles
+
+- **Interactive shell (`ocp`)**:
+  ```bash
+  ocp agy-copilot    # Copilot + BYOC + safe /agy delegation
+  ocp byoc           # BYOC providers only
+  ocp copilot        # Copilot only
+  ocp                # reset to fail-closed default
+  ```
+- **Per-directory (`direnv`)**: Add `export OPENCODE_CONFIG_DIR="$HOME/.config/opencode/profiles/agy-copilot"` to `.envrc` and run `direnv allow` to switch automatically on `cd` (reflected in the Starship prompt and inherited by `opencode.nvim`; client `.envrc` files need no OpenCode entry since `copilot` is the default).
+
+### 3. Run OpenCode & `/agy`
+
+- **Terminal**: Launch `opencode`. In `agy-copilot`, complex tasks automatically delegate to `/usr/local/bin/agy -p` (or invoke `/agy <prompt>` explicitly) and support `--model <id>` selection (list models via `agy models`).
+- **Neovim (`opencode.nvim`)**: `<leader>ot` (toggle terminal), `<leader>oa` (ask), `<leader>os` (select action), and `<leader>oo` / `<leader>ol` (send range / line).
+
+---
+
+## Local Reference Manuals (`man`)
+
+| Command | Covers |
+| :--- | :--- |
+| `man dev-stack` | Provisioned environment overview and deployed configuration paths |
+| `man dev-stack-tools` | CLI tools, language runtimes, OpenCode profiles, and `/agy` delegation |
+| `man dev-stack-shell` | Bash aliases, `gsquash`, `cop`, and `ocp` shell functions |
+| `man dev-stack-tmux` | Tmux mouse mode, OSC 52 clipboard pass-through, and True Color settings |
+| `man dev-stack-nvim` | Neovim core options, LSP/DAP/Copilot/`opencode.nvim` keymaps |
+
 ---
 
 ## Atlassian MCP Integration (Jira & Confluence)
 
-`dev_stack` configures out-of-the-box Model Context Protocol (MCP) support for Atlassian Jira and Confluence in [`roles/dotfiles/files/ai/mcp-config.json`](roles/dotfiles/files/ai/mcp-config.json) (deployed to `~/.config/ai/mcp-config.json` and symlinked to `~/.copilot/mcp-config.json` and `~/.gemini/config/mcp_config.json`).
+`dev_stack` configures out-of-the-box Model Context Protocol (MCP) support for Atlassian Jira and Confluence in [`roles/dotfiles/files/ai/mcp-config.json`](roles/dotfiles/files/ai/mcp-config.json) (deployed to `~/.config/ai/mcp-config.json` and symlinked to `~/.copilot/mcp-config.json` and `~/.gemini/config/mcp_config.json`; OpenCode automatically derives `mcp.servers.atlassian` into `~/.config/opencode/opencode.json` and each profile config from `~/.config/ai/mcp-config.json`).
 
 ### Execution Engine (`uv` & `uvx`)
 
