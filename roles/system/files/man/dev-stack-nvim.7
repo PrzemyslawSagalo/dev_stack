@@ -137,6 +137,84 @@ search highlighting, no line wrapping or swap file, persistent undo, a
 sign column, and terminal true color. Automatic file reload is enabled with
 a 200 ms update time. The system clipboard uses OSC 52; over SSH or tmux,
 paste uses the cached copied text.
+.SH "VIM REFERENCE"
+General Vim motions, substitution patterns, sorting flags, and plugin helpers:
+.TP
+.B w, b, e
+Move forward to the start of the next word, backward to the start of the
+current or previous word, or forward to the end of the current or next word.
+.TP
+.B gt, gT
+Move to the next or previous tab page.
+.TP
+.B \(dq+y
+Yank the selection directly to the OS system clipboard register.
+.TP
+.B :bwipeout, :bw
+Delete and remove the current buffer from the buffer list.
+.TP
+.B :norm A <text>
+Append text to the end of each line in a visual selection or range.
+.TP
+.B :verbose imap <key>, :verbose nmap <key>
+Inspect which plugin or configuration file defined a mapping.
+.TP
+.B ys<motion><delim>, cs<old><new>, ds<delim>
+.BR nvim-surround :
+add, change, or delete surrounding delimiters (for example,
+.BR ysiw\(dq ,
+.BR cs\(dq' ,
+.BR ds\(dq ).
+.TP
+.B :LspInfo, :Telescope keymaps
+Display attached LSP clients or open a fuzzy finder for active key mappings.
+.TP
+.B :[range]s/search/replace/[flags]
+Substitute matches across a line range (such as
+.B %
+for the whole file,
+.B 1,5
+for lines 1 through 5, or
+.B .,+10
+for the next 10 lines) with optional flags
+.B g
+(all matches per line),
+.B i
+(case-insensitive), and
+.B c
+(confirm interactively).
+.TP
+.B :bufdo %s/old/new/gce | update
+Run a confirmed global substitution across all open buffers (flag
+.B e
+suppresses missing-pattern errors) and write only modified buffers.
+.TP
+.B :[range]sort[!] [flags] [/{pattern}/]
+Sort lines in a range (such as
+.BR :%sort ,
+.BR :10,20sort ,
+or
+.B :'<,'>sort
+for a visual selection). Common flags:
+.B !
+or
+.B r
+(reverse),
+.B u
+(unique),
+.B n
+(decimal numeric),
+.B i
+(ignore case),
+.B f
+(fold case),
+.B x
+(hexadecimal),
+.B o
+(octal), and
+.B b
+(binary). Flags combine, e.g.,
+.BR ":%sort! nu" .
 .SH "SEE ALSO"
 .BR dev-stack (7),
 .BR dev-stack-tools (7),

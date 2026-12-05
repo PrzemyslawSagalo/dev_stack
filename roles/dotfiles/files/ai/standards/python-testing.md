@@ -10,6 +10,7 @@
 
 - **Runner & Assertions:** Exclusively use `pytest` as the test runner and `assertpy` (`assert_that(...)`) for assertions.
 - **Layout & Idioms:** Place tests in `tests/test_<filename>.py`, use `pytest.raises` for exception paths, and use `@pytest.mark.parametrize` for input variants and edge cases.
+- **Avoid Control-Flow Parameterisation:** Never parameterize boolean flags that alter a method's execution path (e.g., `replace=True`); reserve `@pytest.mark.parametrize` strictly for data variants and boundary inputs of a single behavior.
 
 ### Logic Focus (Exclude Non-Logic)
 
