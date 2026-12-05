@@ -84,6 +84,7 @@
     # GitHub Copilot CLI
     - { src: skills, dest: .copilot/skills }
     - { src: standards, dest: .copilot/standards }
+    - { src: cheatsheets, dest: .copilot/cheatsheets }
     - { src: agents, dest: .copilot/agents }
     - { src: commands, dest: .copilot/commands }
     - { src: mcp-config.json, dest: .copilot/mcp-config.json }
@@ -91,6 +92,7 @@
     # Google Antigravity
     - { src: skills, dest: .gemini/config/skills }
     - { src: standards, dest: .gemini/config/standards }
+    - { src: cheatsheets, dest: .gemini/config/cheatsheets }
     - { src: agents, dest: .gemini/config/agents }
     - { src: commands, dest: .gemini/config/commands }
     - { src: mcp-config.json, dest: .gemini/config/mcp_config.json }
@@ -99,6 +101,7 @@
     # OpenCode
     - { src: skills, dest: .config/opencode/skills }
     - { src: standards, dest: .config/opencode/standards }
+    - { src: cheatsheets, dest: .config/opencode/cheatsheets }
     - { src: agents, dest: .config/opencode/agents }
     - { src: commands, dest: .config/opencode/commands }
     - { src: AGENTS.md, dest: .config/opencode/AGENTS.md }
