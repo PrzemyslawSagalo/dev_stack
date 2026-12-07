@@ -38,3 +38,14 @@
   - `standards/python-testing.md` — `pytest` + `assertpy`, deep data verification, strict per-method isolation.
   - `standards/visual-identity.md` — Visual identity rules, dark-first surface hierarchy, semantic palette discipline, and `brand-identity` skill.
   - `standards/workflow.md` — Ground truth verification and holistic issue deduplication.
+
+## Reference Cheat Sheets (Lazy-Load Only)
+- `cheatsheets/ai-coding-assistants.md` — Commands, skills, agents, and MCP architecture across `opencode`, `copilot`, and `agy`.
+- `cheatsheets/architecture-and-deployment.md` — Project kick-off checklist, C4/Mermaid modeling, and deployment strategies.
+- `cheatsheets/containers.md` — Docker vs Podman inspection, recovery, and OpenShift (`oc`) registry workflows.
+- `cheatsheets/git.md` — Safe `git clean`, shared-branch reverts, upstream rebase vs merge, and worktrees.
+- `cheatsheets/linux.md` — Ed25519 SSH keys, base64 MD5 digests, `ipcalc` CIDR math, `tree`, and `sed`.
+- `cheatsheets/python-concurrency.md` — AsyncIO, Threading, Multiprocessing, and GIL trade-offs.
+- `cheatsheets/python-environments.md` — Environment and package tooling with `uv`/`uvx`, `pyenv`, `poetry`, `pip`, and `conda`.
+- `cheatsheets/python-functions.md` — Positional-only (`/`), keyword-only (`*`), name mangling, and pandas REPL display options.
+- `cheatsheets/sql.md` — SQL join semantics and clause evaluation order.
