@@ -163,24 +163,20 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 		end
 	)
 
-	it("given an open dapui layout, when event_terminated fires, then only one window remains", function()
+	it("given open dapui, when inspecting event_terminated, then dapui_config is nil and layout stays open", function()
 		local dap = require("dap")
 		require("dapui").open()
 		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
-
-		dap.listeners.before.event_terminated["dapui_config"]()
-
-		assert.are.same(1, #vim.api.nvim_tabpage_list_wins(0))
+		assert.is_nil(dap.listeners.before.event_terminated["dapui_config"])
+		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
 	end)
 
-	it("given an open dapui layout, when event_exited fires, then only one window remains", function()
+	it("given open dapui, when inspecting event_exited, then dapui_config is nil and layout stays open", function()
 		local dap = require("dap")
 		require("dapui").open()
 		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
-
-		dap.listeners.before.event_exited["dapui_config"]()
-
-		assert.are.same(1, #vim.api.nvim_tabpage_list_wins(0))
+		assert.is_nil(dap.listeners.before.event_exited["dapui_config"])
+		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
 	end)
 
 	it("given a modified buffer on disk, when calling <leader>dc handler, then the buffer is saved", function()
