@@ -27,6 +27,8 @@
 
 - **No Environment Flags:** Never use boolean flags (e.g., `USE_SANDBOX`, `IS_DEV`) to branch application logic for different environments or mock services.
 - **Externalized Configuration:** Inject service endpoints, base URLs, and credentials via external configuration or environment variables (e.g., `API_BASE_URL`) so code remains environment-agnostic.
+- **No Concrete Clients in Domain Handlers:** Never import concrete database clients or HTTP sessions inside core domain handlers; wire them via dependency injection at application bootstrap.
+- **No Untyped Global Context:** Never store runtime state in untyped global dicts or mutable module singletons, which cause thread starvation and untestable race conditions.
 
 ## Examples
 
