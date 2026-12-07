@@ -101,34 +101,45 @@ Modern CLI navigation primitives are provisioned and configured out of the box w
 
 `direnv` automatically loads and unloads environment variables when navigating into and out of project directories, eliminating manual `source .env`, export scripts, or accidental credential leaks.
 
+- **`.envrc` vs `.env`**: `.envrc` is a bash script (variables must use `export VAR=...` or `dotenv` to be exported), whereas `.env` uses plain `KEY=VALUE` lines.
+- **Auto-loading `.env`**: `load_dotenv = true` is configured in `~/.config/direnv/direnv.toml`, so plain `.env` files also auto-load after `direnv allow`.
+- **Neovim integration**: Run `:DirenvExport` inside Neovim to reload environment variables without restarting the editor.
+
 ### Security Model (`direnv allow`)
 
 `direnv` checks authorization before loading any `.envrc` or `.env` file to prevent arbitrary code execution when cloning untrusted repositories:
 
-- **First time entering a project directory**: `direnv` prompts that the `.envrc` is blocked.
+- **First time entering a project directory**: `direnv` prompts that the `.envrc` or `.env` is blocked.
 - **Authorize loading**: Run `direnv allow` to grant execution permissions.
 - **Revoke authorization**: Run `direnv deny` / `direnv block` if needed.
-- **File modifications**: Any subsequent edit to `.envrc` requires re-authorization via `direnv allow`.
+- **File modifications**: Any subsequent edit requires re-authorization via `direnv allow`.
 
 ### Common `.envrc` Patterns
 
 Create a `.envrc` file at your project root:
 
-#### 1. Per-Project AWS & Cloud Context
+#### 1. Custom `.env` Files (e.g., `.env-dev`)
+```bash
+# Load a named dotenv file, or select one dynamically by environment
+dotenv .env-dev
+dotenv_if_exists ".env-${APP_ENV:-dev}"
+```
+
+#### 2. Per-Project AWS & Cloud Context
 ```bash
 # Pin AWS profile and region for this repository
 export AWS_PROFILE=prod-analytics
 export AWS_DEFAULT_REGION=eu-west-1
 ```
 
-#### 2. Kubernetes Context & Namespace
+#### 3. Kubernetes Context & Namespace
 ```bash
 # Set dedicated kubeconfig or namespace
 export KUBECONFIG="$PWD/.kube/config"
 export KUBE_NAMESPACE=dev-backend
 ```
 
-#### 3. Automatic Python Virtual Environment
+#### 4. Automatic Python Virtual Environment
 ```bash
 # Automatically activate local virtual environment
 layout python3
@@ -136,7 +147,7 @@ layout python3
 source_env_if_exists .venv/bin/activate
 ```
 
-#### 4. Model Context Protocol (MCP) & API Tokens
+#### 5. Model Context Protocol (MCP) & API Tokens
 ```bash
 # Load API tokens for MCP servers (e.g., Jira / Confluence)
 export JIRA_INSTANCE_URL="https://yourcompany.atlassian.net"
