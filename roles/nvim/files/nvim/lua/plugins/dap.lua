@@ -5,7 +5,6 @@ local M = {
 		"mfussenegger/nvim-dap",
 		"mfussenegger/nvim-dap-python",
 		"jay-babu/mason-nvim-dap.nvim",
-		"theHamsta/nvim-dap-virtual-text",
 	},
 }
 
@@ -14,6 +13,14 @@ function M.get_float_dimensions(columns, lines)
 		width = math.floor(columns * 0.9),
 		height = math.floor(lines * 0.9),
 	}
+end
+
+function M.get_python_adapter()
+	local mason_python = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python"
+	if vim.fn.executable(mason_python) == 1 then
+		return mason_python
+	end
+	return "python3"
 end
 
 function M.config()
@@ -27,8 +34,7 @@ function M.config()
 		handlers = {},
 	})
 
-	require("nvim-dap-virtual-text").setup({})
-	dap_python.setup("python3")
+	dap_python.setup(M.get_python_adapter())
 
 	local keymap = vim.keymap.set
 
@@ -50,6 +56,21 @@ function M.config()
 		dapui.float_element(nil, { width = dims.width, height = dims.height, enter = true, position = "center" })
 	end, { desc = "Debug: Float Element", silent = true })
 
+	keymap({ "n", "x" }, "<leader>de", function()
+		local mode = vim.fn.mode()
+		local expr
+		if mode == "v" or mode == "V" or mode == "\22" then
+			expr = table.concat(vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode }), "\n")
+			vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
+		else
+			expr = vim.fn.expand("<cexpr>")
+		end
+		if expr and expr ~= "" then
+			dapui.open()
+			require("dap.repl").execute(expr)
+		end
+	end, { desc = "Debug: Send to REPL", silent = true })
+
 	dapui.setup({
 		controls = {
 			element = "repl",
@@ -61,16 +82,7 @@ function M.config()
 		force_buffers = true,
 		icons = { collapsed = "", current_frame = "", expanded = "" },
 		layouts = {
-			{
-				elements = {
-					{ id = "scopes", size = 0.4 },
-					{ id = "watches", size = 0.3 },
-					{ id = "stacks", size = 0.3 },
-				},
-				position = "left",
-				size = 40,
-			},
-			{ elements = { { id = "repl", size = 1 } }, position = "bottom", size = 10 },
+			{ elements = { { id = "repl", size = 1 } }, position = "bottom", size = 15 },
 		},
 		mappings = {
 			edit = "e",

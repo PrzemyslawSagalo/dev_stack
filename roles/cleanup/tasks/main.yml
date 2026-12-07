@@ -34,6 +34,17 @@
     - test-standards-discovery
   failed_when: false
 
+- name: Remove retired section 7 manual pages
+  ansible.builtin.file:
+    path: "/usr/local/share/man/man7/{{ item }}"
+    state: absent
+  loop:
+    - dev-stack-tools.7
+    - dev-stack-shell.7
+    - dev-stack-tmux.7
+  become: true
+  failed_when: false
+
 - name: Find source entries in Neovim configuration role
   ansible.builtin.find:
     paths: "{{ playbook_dir }}/roles/nvim/files/nvim"

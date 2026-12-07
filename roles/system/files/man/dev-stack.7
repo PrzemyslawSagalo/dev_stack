@@ -1,35 +1,102 @@
-.TH DEV-STACK 7 "2026-11-28" "dev_stack" "Miscellaneous Information Manual"
+.TH DEV-STACK 7 "2026-12-08" "dev_stack" "Miscellaneous Information Manual"
 .SH NAME
 dev-stack \- reference for the provisioned development environment
 .SH SYNOPSIS
 .B man 7 dev-stack
 .br
-.B man 7 dev-stack-tools
-.br
-.B man 7 dev-stack-shell
-.br
-.B man 7 dev-stack-tmux
-.br
 .B man 7 dev-stack-nvim
 .SH DESCRIPTION
 This manual describes the development environment provisioned by the
 .B dev_stack
-Ansible roles, including command-line tools, shell configuration, tmux behavior,
-Neovim mappings, and deployed configuration files. Availability can depend on
-the target operating system and the role tasks selected for a run.
-.SH "TOPIC MANUALS"
+Ansible roles, including deployed configuration files, CLI tools and runtimes,
+shell aliases and functions, tmux configuration and OSC 52 remote clipboard
+workflows, direnv usage, and Atlassian MCP environment variables. For Neovim
+keymaps, plugins, DAP, and editor options, see
+.BR dev-stack-nvim (7).
+Availability can depend on the target operating system and selected role tasks.
+.SH "SHELL ALIASES & FUNCTIONS"
+Defined in
+.I ~/.bash_aliases
+and sourced from
+.IR ~/.bashrc :
 .TP
-.BR dev-stack-tools (7)
-CLI tools, utilities, and language runtimes installed by the system role.
+.B ddu
+.I bash -c \(dq$(curl -fsSL https://raw.githubusercontent.com/PrzemyslawSagalo/dev_stack/main/bootstrap.sh)\(dq
+\(em Re-run bootstrap provisioning from main.
 .TP
-.BR dev-stack-shell (7)
-Bash aliases and shell functions deployed by the dotfiles role.
+.B gs
+.I git status
 .TP
-.BR dev-stack-tmux (7)
-Tmux configuration, copy-mode behavior, and grouped-session workflows.
+.B gcb
+.I git branch --show-current
 .TP
-.BR dev-stack-nvim (7)
-Neovim core keymaps, plugin mappings, and core editor options.
+.B gpcb
+.I git push origin $(gcb)
+.TP
+.B gacw
+.I git commit -am wip
+\(em Commits tracked files only; does not stage untracked files.
+.TP
+.B gdcb
+.I git pull origin $(gcb)
+.TP
+.B gl
+.I git log
+.TP
+.B geb
+.I export cb=$(gcb)
+\(em Exports the current branch name in shell variable
+.BR cb .
+.TP
+.B lg
+.I lazygit
+.TP
+.B gsquash [commit-hash]
+Shell function collapsing commits after
+.I commit-hash
+(or the first commit ahead of the detected base branch) into it, preserving its
+message via soft reset and amend. Requires a clean working tree, an ancestor
+target, and no merge commits.
+.TP
+.B tnwc
+.I tmux new-window -c $(pwd)
+\(em Opens a new tmux window rooted in the current directory.
+.TP
+.B init-env
+.I copier copy ~/.config/dev_stack/templates/envrc .
+\(em Scaffolds
+.I .envrc
+and
+.I .env-<env>
+in the current directory.
+.TP
+.B init-dap
+.I copier copy ~/.config/dev_stack/templates/dap-python .
+\(em Scaffolds
+.I dap_config.lua
+for Python debugging in Neovim.
+.TP
+.B pyinit
+.I init-env && init-dap
+\(em Scaffolds both direnv and Python DAP configs in the current directory.
+.TP
+.B ptcr
+.I coverage report -m
+.TP
+.B nv
+.I nvim .
+.TP
+.B agyyolo
+.I agy --dangerously-skip-permissions
+.TP
+.B cop [args...]
+Shell wrapper function invoking
+.B copilot
+with configured
+.B --allow-tool
+and
+.B --deny-tool
+flags and forwarding all arguments.
 .SH "CONFIGURATION FILES"
 The dotfiles role deploys or manages the following paths:
 .TP
@@ -37,32 +104,51 @@ The dotfiles role deploys or manages the following paths:
 Tmux terminal, color, clipboard, mouse, focus, and copy-mode settings.
 .TP
 .I ~/.config/nvim
-Neovim configuration.
+Neovim configuration; see
+.BR dev-stack-nvim (7).
 .TP
 .I ~/.bash_aliases
 Shell aliases and the
 .B gsquash
-function; sourced from
+and
+.B cop
+functions; sourced from
 .IR ~/.bashrc .
 .TP
-.I ~/.config/starship.toml
-Starship prompt configuration.
-.TP
-.I ~/.config/ai/
-Shared AI CLI configuration, including skills, standards, cheatsheets,
-agents, commands, and shared configuration files. Its entries are symlinked
-into the corresponding client locations under
-.IR ~/.copilot/ ,
-.IR ~/.gemini/config/ ,
-and
-.IR ~/.config/opencode/ .
-.TP
 .I ~/.config/bash/init.sh
-Bash initialization sourced from
+Bash initialization for
+.BR fzf ,
+.BR zoxide ,
+.BR starship ,
+and
+.BR direnv ;
+sourced from
 .IR ~/.bashrc .
 .TP
 .I ~/.bashrc
 Interactive Bash configuration and sourcing entries.
+.TP
+.I ~/.config/starship.toml
+Starship prompt configuration.
+.TP
+.I ~/.config/direnv/direnv.toml
+Direnv configuration with
+.B load_dotenv = true
+enabled.
+.TP
+.I ~/.config/dev_stack/templates/
+Copier project templates
+.RB ( envrc
+and
+.BR dap-python ).
+.TP
+.I ~/.config/ai/
+Shared AI CLI configuration (skills, standards, cheatsheets, agents, commands,
+and MCP config), symlinked into
+.IR ~/.copilot/ ,
+.IR ~/.gemini/config/ ,
+and
+.IR ~/.config/opencode/ .
 .TP
 .I ~/.gitconfig
 Deployed Git configuration.
@@ -84,10 +170,307 @@ GitHub Copilot configuration and shared AI symlinks.
 .TP
 .I ~/.config/opencode/
 OpenCode configuration and shared AI symlinks.
+.SH "TOOLS & RUNTIMES"
+.TP
+.B fzf
+Fuzzy finder with Bash key bindings: Ctrl-R searches command history, Ctrl-T
+selects files and previews them with
+.BR bat ,
+and Alt-C selects directories.
+.TP
+.B fd, fdfind
+File finder; installs
+.B fd
+and provides
+.B fdfind
+as a compatibility symlink.
+.TP
+.B zoxide
+Directory-jump tool; Bash integration provides
+.B z
+and interactive
+.BR zi .
+.TP
+.B bat, batcat
+Command-line file viewer; provides
+.B batcat
+as a compatibility symlink.
+.TP
+.B ripgrep, rg
+Text-search tool and its short command name.
+.TP
+.B yq
+YAML command-line processor.
+.TP
+.B direnv
+Per-directory environment loader with Bash hook; see
+.B DIRENV
+below.
+.TP
+.B uv, uvx
+Python package and project tool, with its companion
+.B uvx
+executable.
+.TP
+.B copier
+Project template scaffolder (version 9.19.1) using templates under
+.IR ~/.config/dev_stack/templates/ :
+.B envrc
+generates
+.I .envrc
+and
+.IR .env-<env> ,
+and
+.B dap-python
+generates
+.I dap_config.lua
+for Neovim DAP. Use aliases
+.BR init-env ,
+.BR init-dap ,
+and
+.BR pyinit .
+.TP
+.B try
+The
+.I binpash/try
+utility installed at
+.BR /usr/local/bin/try .
+.TP
+.B lazygit
+Terminal interface for Git.
+.TP
+.B starship
+Shell prompt.
+.TP
+.B gh
+GitHub command-line interface.
+.TP
+.B copilot
+GitHub Copilot CLI.
+.TP
+.B agy
+Google Antigravity CLI.
+.TP
+.B opencode
+OpenCode AI coding agent CLI (version 2.4.4), configured via
+.I ~/.config/opencode/opencode.json
+with shared MCP servers and command permission rules. Authenticate via
+.BR "opencode auth login github-copilot" ,
+or configure BYOC providers via
+.B ANTHROPIC_API_KEY
+.RB ( anthropic ),
+.B GOOGLE_GENERATIVE_AI_API_KEY
+or
+.B GEMINI_API_KEY
+.RB ( google ),
+or
+.B GOOGLE_VERTEX_PROJECT
+.RB ( google-vertex ).
+OpenCode v2.4.4 exposes an ACP server via
+.B opencode acp
+without an ACP client or native Antigravity integration; use
+.B agy
+directly for Antigravity-hosted sessions.
+.TP
+.B skillspector
+NVIDIA SkillSpector security scanner for AI agent skills and MCP configurations.
+.TP
+.B tmux
+Terminal multiplexer (version 3.8); see
+.B TMUX & REMOTE CLIPBOARD (OSC 52)
+below.
+.TP
+.B nvim
+Neovim text editor (version 0.12.6); see
+.BR dev-stack-nvim (7).
+.TP
+.B aws
+AWS command-line interface.
+.TP
+.B docker
+Docker Engine and command-line client; Docker Compose is installed as the
+Compose plugin.
+.TP
+.B go
+Go toolchain.
+.TP
+.B helm
+Helm command-line tool.
+.TP
+.B oc
+OpenShift command-line client.
+.TP
+.B C/C++ tools
+GCC
+.RB ( gcc ,
+.BR g++ ),
+Clang
+.RB ( clang ),
+CMake
+.RB ( cmake ),
+and
+.BR make .
+.TP
+.B pyenv, python3
+Python version manager and runtimes: 3.13.2 (default), 3.12.9, and 3.11.11.
+.TP
+.B java, sdkman
+Java 21 (OpenJDK on Debian-family systems, Amazon Corretto on Amazon Linux)
+and SDKMAN! for Java SDK management.
+.TP
+.B nvm, node
+Node Version Manager and Node.js (version 23).
+.TP
+.B tree-sitter
+Tree-sitter command-line tool (version 0.22.6).
+.TP
+.B luacheck
+Lua linter.
+.TP
+.B Basic utilities
+Installs
+.BR wget ,
+.BR zip ,
+.BR unzip ,
+.BR tar ,
+.BR git ,
+.BR make ,
+.BR jq ,
+.BR bash-completion ,
+.BR ca-certificates ,
+.BR htop ,
+.BR attr ,
+and
+.BR rsync .
+.SH "TMUX & REMOTE CLIPBOARD (OSC 52)"
+.TP
+.B Terminal & features
+.I ~/.tmux.conf
+sets default terminal
+.BR tmux-256color ,
+enables focus events and mouse mode, advertises RGB true-color and clipboard
+features, and enables OSC 52 clipboard pass-through to the outer terminal.
+.TP
+.B Copy mode (vi keys)
+In copy mode,
+.B y
+copies the selection and exits; ending a mouse drag copies without clearing
+the selection; a mouse click selects the pane and clears the selection.
+.TP
+.B Grouped sessions (two monitors)
+Attach two terminals to the same window set with independent active windows:
+start
+.B tmux new-session -s work
+on the first monitor and join with
+.B tmux new-session -t work
+(or
+.BI "tmux new-session -t " target\c
+) on the second. Uses tmux's native session grouping.
+.TP
+.B macOS (iTerm2)
+Enable
+.B "Settings -> General -> Selection -> Applications in terminal may access clipboard"
+(disabled by default;
+.B Terminal.app
+lacks OSC 52). Use a separate profile with clipboard disabled for untrusted hosts.
+.TP
+.B Windows (Windows Terminal)
+Run PowerShell inside Windows Terminal (supports OSC 52; legacy
+.B conhost.exe
+does not) and paste locally with
+.BR Ctrl+Shift+V .
+.TP
+.B tmux mouse drag
+Copies selection to the local clipboard via OSC 52; paste locally with
+.B Cmd+V
+or
+.BR Ctrl+Shift+V .
+.TP
+.B nvim over SSH
+.BR y / yy
+sends to the local clipboard via write-only OSC 52;
+.B p
+pastes from Neovim's cache (avoids paste hangs). Hold
+.B Shift
+while dragging to copy directly via
+.BR tmux .
+.SH "DIRENV"
+.TP
+.B ~/.config/direnv/direnv.toml
+Sets
+.BR "load_dotenv = true" ,
+auto-loading plain
+.I .env
+files after
+.BR "direnv allow" .
+.TP
+.B .envrc vs .env
+.I .envrc
+is a Bash script (requires
+.B export
+or
+.BR dotenv );
+.I .env
+uses plain
+.I KEY=VALUE
+lines.
+.TP
+.B direnv allow / direnv deny
+Authorize or revoke loading for the directory (re-run
+.B direnv allow
+after any edit).
+.TP
+.B Dynamic .env pattern
+In
+.IR .envrc ,
+load base and environment-specific files:
+.nf
+.RS
+.B dotenv .env
+.B dotenv_if_exists \(dq.env-${CURR_ENV:-dev}\(dq
+.RE
+.fi
+.TP
+.B Neovim reload
+Run
+.B :DirenvExport
+to reload environment variables without restarting; see
+.BR dev-stack-nvim (7).
+.SH "ATLASSIAN MCP"
+.I ~/.config/ai/mcp-config.json
+(symlinked to
+.I ~/.copilot/mcp-config.json
+and
+.IR ~/.gemini/config/mcp_config.json )
+runs
+.B mcp-atlassian==0.24.4
+via
+.BR uvx .
+Export these variables (e.g., in
+.I ~/.bashrc
+or
+.IR .envrc ):
+.TP
+.B JIRA_URL
+Base URL of the Jira instance (e.g.,
+.IR https://your-domain.atlassian.net ).
+.TP
+.B JIRA_USERNAME
+Jira account username or email address.
+.TP
+.B JIRA_API_TOKEN
+Jira Cloud API token.
+.TP
+.B CONFLUENCE_URL
+Base URL of the Confluence instance (e.g.,
+.IR https://your-domain.atlassian.net/wiki ).
+.TP
+.B CONFLUENCE_USERNAME
+Confluence account username or email address.
+.TP
+.B CONFLUENCE_API_TOKEN
+Confluence Cloud API token.
 .SH "SEE ALSO"
-.BR dev-stack-tools (7),
-.BR dev-stack-shell (7),
-.BR dev-stack-tmux (7),
 .BR dev-stack-nvim (7),
 .BR bash (1),
 .BR git (1),

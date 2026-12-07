@@ -84,17 +84,11 @@ gsquash() {
 alias tnwc='tmux new-window -c $(pwd)'
 
 # Python
-alias pae='source venv/bin/activate'
-alias pce='python -m venv venv && pae && pip install python-toolbox-przemek'
-alias putb='pip install "python-toolbox-przemek[lint,tests]"'
 alias init-env='copier copy ~/.config/dev_stack/templates/envrc .'
 alias init-dap='copier copy ~/.config/dev_stack/templates/dap-python .'
 alias pyinit='init-env && init-dap'
 ## Tests
 alias ptcr='coverage report -m'
-
-# Shell
-alias se='set -a && source .env && set +a'
 
 # NeoVim
 alias nv='nvim .'
