@@ -256,3 +256,58 @@ describe("opencode.nvim keymaps and snacks integration", function()
 		end
 	end)
 end)
+
+describe("direnv.vim plugin", function()
+	it(
+		"given .envrc loading .env and .env-dev, when DirenvExport runs, then .env-dev overrides .env in vim.env",
+		function()
+			local tmpdir = vim.fn.tempname()
+			vim.fn.mkdir(tmpdir, "p")
+			local orig_cwd = vim.fn.getcwd()
+
+			local ok, err = pcall(function()
+				vim.fn.writefile({ "DIRENV_E2E_BASE=base_only", "DIRENV_E2E_SHARED=from_env" }, tmpdir .. "/.env")
+				vim.fn.writefile({ "DIRENV_E2E_DEV=dev_only", "DIRENV_E2E_SHARED=from_env_dev" }, tmpdir .. "/.env-dev")
+				vim.fn.writefile({ "dotenv .env", "dotenv .env-dev" }, tmpdir .. "/.envrc")
+
+				local allow = vim.system({ "direnv", "allow", tmpdir }):wait()
+				assert.are.same(0, allow.code)
+
+				vim.cmd("cd " .. vim.fn.fnameescape(tmpdir))
+				vim.cmd("DirenvExport")
+
+				vim.wait(3000, function()
+					return vim.env.DIRENV_E2E_DEV == "dev_only"
+				end)
+
+				assert.are.same("base_only", vim.env.DIRENV_E2E_BASE)
+				assert.are.same("dev_only", vim.env.DIRENV_E2E_DEV)
+				assert.are.same("from_env_dev", vim.env.DIRENV_E2E_SHARED)
+			end)
+
+			vim.cmd("cd " .. vim.fn.fnameescape(orig_cwd))
+			vim.env.DIRENV_E2E_BASE = nil
+			vim.env.DIRENV_E2E_DEV = nil
+			vim.env.DIRENV_E2E_SHARED = nil
+			vim.fs.rm(tmpdir, { recursive = true, force = true })
+
+			if not ok then
+				error(err, 0)
+			end
+		end
+	)
+
+	it(
+		"given direnv_env_reload group, when listing autocmds, then BufWritePost and FocusGained are registered",
+		function()
+			local autocmds = vim.api.nvim_get_autocmds({ group = "direnv_env_reload" })
+			local by_event = {}
+			for _, ac in ipairs(autocmds) do
+				by_event[ac.event] = by_event[ac.event] or {}
+				by_event[ac.event][ac.pattern] = true
+			end
+			assert.are.same({ [".env"] = true, [".env-*"] = true, [".env.*"] = true }, by_event["BufWritePost"])
+			assert.are.same({ ["*"] = true }, by_event["FocusGained"])
+		end
+	)
+end)
