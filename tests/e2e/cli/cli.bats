@@ -116,3 +116,52 @@ setup() {
     assert_success
     assert_output --partial "dev-stack-nvim"
 }
+
+@test "given the envrc copier template, when running copier copy with defaults, then .envrc, .env-dev, and .copier-answers.envrc.yml are generated" {
+    local target_dir="$BATS_TEST_TMPDIR/envrc-project"
+    mkdir -p "$target_dir"
+
+    run copier copy --defaults "$HOME/.config/dev_stack/templates/envrc" "$target_dir"
+    assert_success
+
+    assert_file_exists "$target_dir/.envrc"
+    assert_file_not_empty "$target_dir/.envrc"
+    assert_file_exists "$target_dir/.env-dev"
+    assert_file_not_empty "$target_dir/.env-dev"
+    assert_file_exists "$target_dir/.copier-answers.envrc.yml"
+    assert_file_not_empty "$target_dir/.copier-answers.envrc.yml"
+
+    # shellcheck disable=SC2016
+    run grep -Fq 'export CURR_ENV="${CURR_ENV:-dev}"' "$target_dir/.envrc"
+    assert_success
+    # shellcheck disable=SC2016
+    run grep -Fq 'dotenv_if_exists ".env-${CURR_ENV}"' "$target_dir/.envrc"
+    assert_success
+    run grep -Fq 'layout poetry' "$target_dir/.envrc"
+    assert_success
+    run grep -q '^# Environment variables for dev$' "$target_dir/.env-dev"
+    assert_success
+    run grep -q '^LOG_LEVEL=INFO$' "$target_dir/.env-dev"
+    assert_success
+}
+
+@test "given both envrc and dap-python copier templates, when applied to the same directory, then dap_config.lua and .copier-answers.dap.yml are generated without answers-file conflict" {
+    local target_dir="$BATS_TEST_TMPDIR/combined-project"
+    mkdir -p "$target_dir"
+
+    run copier copy --defaults "$HOME/.config/dev_stack/templates/envrc" "$target_dir"
+    assert_success
+
+    run copier copy --defaults "$HOME/.config/dev_stack/templates/dap-python" "$target_dir"
+    assert_success
+
+    assert_file_exists "$target_dir/.envrc"
+    assert_file_exists "$target_dir/.copier-answers.envrc.yml"
+    assert_file_exists "$target_dir/dap_config.lua"
+    assert_file_not_empty "$target_dir/dap_config.lua"
+    assert_file_exists "$target_dir/.copier-answers.dap.yml"
+    assert_file_not_empty "$target_dir/.copier-answers.dap.yml"
+
+    run grep -q 'Run current file' "$target_dir/dap_config.lua"
+    assert_success
+}

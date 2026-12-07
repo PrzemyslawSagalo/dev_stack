@@ -189,3 +189,16 @@
     src: git/.gitignore_global
     dest: "{{ ansible_env.HOME }}/.gitignore_global"
     mode: "0644"
+
+- name: Ensure ~/.config/dev_stack/templates directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.config/dev_stack/templates"
+    state: directory
+    mode: "0755"
+
+- name: Deploy copier templates
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/templates/"
+    dest: "{{ ansible_env.HOME }}/.config/dev_stack/templates/"
+    mode: "0644"
+    directory_mode: "0755"
