@@ -13,6 +13,8 @@
 - **Dependency & Standard Library Audit:** Before writing any helper function, assertion wrapper, temp-directory/cleanup boilerplate, parser, or retry loop, audit installed dependencies and ecosystem standard libraries first.
 - **No Custom Glue Over Ecosystem Libraries:** Always adopt an established off-the-shelf library or framework built-in rather than writing custom wrappers. Custom helpers are strictly a last resort and require explicit justification naming the rejected ecosystem alternatives.
 - **Single Primitive Over Multi-Step Fallbacks:** When resolving references, paths, or states, use one uniform native primitive across candidates rather than chaining distinct commands and nested fallback branches.
+- **Lifecycle Hooks Over UI/Keymap Wrappers:** When behavior belongs to a tool or plugin lifecycle, inspect the installed plugin's lifecycle/event hooks first rather than wrapping individual keymaps or UI entry points.
+- **Empirical Runtime & Error Verification:** Verify native command/API behavior in the target runtime before adding error handling; never hide real failures behind speculative suppression (`silent!`, `2>/dev/null`, broad `try/except`).
 
 | Ecosystem | Mandatory Off-The-Shelf Tools & Built-Ins | Forbidden Custom Alternatives |
 | :--- | :--- | :--- |

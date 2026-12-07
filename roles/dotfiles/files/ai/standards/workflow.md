@@ -9,6 +9,7 @@
 ### Pre-Implementation Research
 
 - **Ground Truth Verification:** Cross-reference proposed changes against the current codebase state, recent merged PRs, and active feature branches before planning or implementing; never base decisions on outdated assumptions or obsolete paths.
+- **Source-Verified Off-The-Shelf Research:** Verify candidate libraries, plugins, and flags against their actual repository, README, source code, and maintenance status rather than relying on search-engine summaries or memory.
 
 ### Holistic Issue Deduplication
 
