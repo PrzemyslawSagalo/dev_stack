@@ -16,6 +16,16 @@ function M.get_float_dimensions(columns, lines)
 	}
 end
 
+function M.continue()
+	vim.cmd("silent! wall")
+	require("dap").continue()
+end
+
+function M.test_method()
+	vim.cmd("silent! wall")
+	require("dap-python").test_method()
+end
+
 function M.config()
 	local dap = require("dap")
 	local dapui = require("dapui")
@@ -32,7 +42,7 @@ function M.config()
 
 	local keymap = vim.keymap.set
 
-	keymap("n", "<leader>dc", dap.continue, { desc = "Debug: Continue", silent = true })
+	keymap("n", "<leader>dc", M.continue, { desc = "Debug: Continue", silent = true })
 	keymap("n", "<leader>do", dap.step_over, { desc = "Debug: Step Over", silent = true })
 	keymap("n", "<leader>di", dap.step_into, { desc = "Debug: Step Into", silent = true })
 	keymap("n", "<leader>du", dap.step_out, { desc = "Debug: Step Out", silent = true })
@@ -43,7 +53,7 @@ function M.config()
 	end, { desc = "Debug: Conditional Breakpoint", silent = true })
 	keymap("n", "<leader>dr", dap.clear_breakpoints, { desc = "Debug: Clear Breakpoints", silent = true })
 	keymap("n", "<leader>dm", dapui.toggle, { desc = "Debug: Toggle UI", silent = true })
-	keymap("n", "<leader>dx", dap_python.test_method, { desc = "Debug: Test Method", silent = true })
+	keymap("n", "<leader>dx", M.test_method, { desc = "Debug: Test Method", silent = true })
 
 	keymap("n", "<leader>df", function()
 		local dims = M.get_float_dimensions(vim.o.columns, vim.o.lines)
