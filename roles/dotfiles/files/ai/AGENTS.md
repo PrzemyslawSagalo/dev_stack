@@ -12,6 +12,8 @@
 
 ## Engineering & Workflow [STRICT]
 - **Clarify Before Building:** Ask instead of assuming when requirements are ambiguous.
+- **Verify Source Over Memory:** Before relying on plugin hooks, CLI flags, or command semantics, verify the installed source code or runtime behavior empirically rather than trusting memory or web summaries.
+- **Fail Loudly (No Speculative Suppression):** Never add `silent!`, `2>/dev/null`, or `|| true` to suppress hypothetical errors; verify native error behavior first and let real failures surface.
 - **Off-The-Shelf Gate [MANDATORY]:** Before authoring any helper function, assertion wrapper, parser, retry loop, or utility script, audit both installed dependencies and standard ecosystem libraries/framework built-ins. Adopt an off-the-shelf library rather than building custom glue; custom helpers require explicit justification naming the rejected ecosystem alternatives (`standards/code-quality.md`).
 - **Delete Before Refactoring:** Before refactoring, simplifying, or replacing any workaround, fallback branch, compatibility shim, or defensive guard, verify whether the underlying problem actually occurs in the supported runtime. If the condition does not occur on supported targets, delete the workaround entirely rather than writing a cleaner shim.
 - **Minimal Change:** Prefer the smallest change that meets the requirement; avoid over-engineering and split large work into small, independently reviewable phases or PRs.
@@ -26,6 +28,7 @@
 ## Git
 - **Conventional Commits:** Draft commit messages using the `conventional-commit` skill.
 - **Issues:** Draft new issues using the `issue-author` skill.
+- **Strict Authorization Scope:** Execute irreversible actions (merging PRs, pushing, deleting branches) strictly for the exact target(s) authorized by the user; never extrapolate single-target approval to sibling PRs or batches.
 
 ## Personal Standards
 - **Mandatory Pre-Work Reading:** Read `standards/code-quality.md` before planning or implementing any code/test changes, and `standards/subagent-routing.md` before delegating or reviewing subagent work.
