@@ -113,8 +113,10 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 		function()
 			local dap = require("dap")
 			local dapui = require("dapui")
+			local dap_python = require("dap-python")
 
 			local direct_mappings = {
+				{ lhs = "<leader>dc", expected_fn = dap.continue, desc = "Debug: Continue" },
 				{ lhs = "<leader>do", expected_fn = dap.step_over, desc = "Debug: Step Over" },
 				{ lhs = "<leader>di", expected_fn = dap.step_into, desc = "Debug: Step Into" },
 				{ lhs = "<leader>du", expected_fn = dap.step_out, desc = "Debug: Step Out" },
@@ -122,6 +124,7 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 				{ lhs = "<leader>dt", expected_fn = dap.terminate, desc = "Debug: Terminate" },
 				{ lhs = "<leader>dr", expected_fn = dap.clear_breakpoints, desc = "Debug: Clear Breakpoints" },
 				{ lhs = "<leader>dm", expected_fn = dapui.toggle, desc = "Debug: Toggle UI" },
+				{ lhs = "<leader>dx", expected_fn = dap_python.test_method, desc = "Debug: Test Method" },
 			}
 
 			for _, mapping in ipairs(direct_mappings) do
@@ -136,9 +139,7 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 			end
 
 			local closure_mappings = {
-				{ lhs = "<leader>dc", desc = "Debug: Continue" },
 				{ lhs = "<leader>dk", desc = "Debug: Conditional Breakpoint" },
-				{ lhs = "<leader>dx", desc = "Debug: Test Method" },
 				{ lhs = "<leader>df", desc = "Debug: Float Element" },
 			}
 
@@ -163,37 +164,24 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 		end
 	)
 
-	it("given open dapui, when inspecting event_terminated, then dapui_config is nil and layout stays open", function()
+	it("given an open dapui layout, when event_terminated fires, then only one window remains", function()
 		local dap = require("dap")
 		require("dapui").open()
 		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
-		assert.is_nil(dap.listeners.before.event_terminated["dapui_config"])
-		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
+
+		dap.listeners.before.event_terminated["dapui_config"]()
+
+		assert.are.same(1, #vim.api.nvim_tabpage_list_wins(0))
 	end)
 
-	it("given open dapui, when inspecting event_exited, then dapui_config is nil and layout stays open", function()
+	it("given an open dapui layout, when event_exited fires, then only one window remains", function()
 		local dap = require("dap")
 		require("dapui").open()
 		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
-		assert.is_nil(dap.listeners.before.event_exited["dapui_config"])
-		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
-	end)
 
-	it("given a modified buffer on disk, when calling <leader>dc handler, then the buffer is saved", function()
-		local tmpfile = vim.fn.tempname()
-		vim.fn.writefile({ "initial" }, tmpfile)
-		vim.cmd("edit " .. vim.fn.fnameescape(tmpfile))
-		local buf = vim.api.nvim_get_current_buf()
-		vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "updated" })
-		assert.is_true(vim.bo[buf].modified)
+		dap.listeners.before.event_exited["dapui_config"]()
 
-		local map_info = vim.fn.maparg("<leader>dc", "n", false, true)
-		map_info.callback()
-
-		assert.are.equal(false, vim.bo[buf].modified)
-		assert.are.same({ "updated" }, vim.fn.readfile(tmpfile))
-		pcall(vim.api.nvim_buf_delete, buf, { force = true })
-		vim.fs.rm(tmpfile, { force = true })
+		assert.are.same(1, #vim.api.nvim_tabpage_list_wins(0))
 	end)
 
 	it("given a 100x50 screen, when calculating float dimensions, then they are 90% of the screen", function()
