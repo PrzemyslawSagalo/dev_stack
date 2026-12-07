@@ -196,6 +196,75 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 	end)
 end)
 
+describe("dap autosave on_config hook", function()
+	local tracked_bufs = {}
+	local tracked_files = {}
+
+	after_each(function()
+		for _, buf in ipairs(tracked_bufs) do
+			if vim.api.nvim_buf_is_valid(buf) then
+				vim.api.nvim_buf_delete(buf, { force = true })
+			end
+		end
+		tracked_bufs = {}
+		for _, path in ipairs(tracked_files) do
+			vim.fs.rm(path, { force = true })
+		end
+		tracked_files = {}
+	end)
+
+	it(
+		"given a modified named buffer, when dap on_config listeners run, "
+			.. "then the file is saved on disk and config is returned",
+		function()
+			local tmpfile = vim.fn.tempname() .. ".txt"
+			table.insert(tracked_files, tmpfile)
+			vim.fn.writefile({ "initial" }, tmpfile)
+
+			vim.cmd("edit " .. vim.fn.fnameescape(tmpfile))
+			local buf = vim.api.nvim_get_current_buf()
+			table.insert(tracked_bufs, buf)
+			vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "updated" })
+			assert.is_true(vim.bo[buf].modified)
+
+			local cfg = { type = "python", request = "launch", name = "test" }
+			local returned = require("dap").listeners.on_config["autosave"](cfg)
+
+			assert.are.equal(cfg, returned)
+			assert.is_false(vim.bo[buf].modified)
+			assert.are.same({ "updated" }, vim.fn.readfile(tmpfile))
+		end
+	)
+
+	it(
+		"given a modified background buffer while another buffer is focused, "
+			.. "when dap on_config listeners run, then the background buffer is saved on disk",
+		function()
+			local bg_file = vim.fn.tempname() .. ".txt"
+			local fg_file = vim.fn.tempname() .. ".txt"
+			table.insert(tracked_files, bg_file)
+			table.insert(tracked_files, fg_file)
+			vim.fn.writefile({ "bg initial" }, bg_file)
+			vim.fn.writefile({ "fg initial" }, fg_file)
+
+			vim.cmd("edit " .. vim.fn.fnameescape(bg_file))
+			local bg_buf = vim.api.nvim_get_current_buf()
+			table.insert(tracked_bufs, bg_buf)
+			vim.api.nvim_buf_set_lines(bg_buf, 0, -1, false, { "bg updated" })
+
+			vim.cmd("edit " .. vim.fn.fnameescape(fg_file))
+			local fg_buf = vim.api.nvim_get_current_buf()
+			table.insert(tracked_bufs, fg_buf)
+			assert.are.equal(fg_buf, vim.api.nvim_get_current_buf())
+
+			require("dap").listeners.on_config["autosave"]({ type = "python", request = "launch", name = "test" })
+
+			assert.is_false(vim.bo[bg_buf].modified)
+			assert.are.same({ "bg updated" }, vim.fn.readfile(bg_file))
+		end
+	)
+end)
+
 describe("mini.diff keymap", function()
 	it("given normal mode, when inspecting the <leader>gd mapping, then it registers toggle overlay", function()
 		local map_info = vim.fn.maparg("<leader>gd", "n", false, true)

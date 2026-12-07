@@ -83,6 +83,11 @@ function M.config()
 		render = { indent = 1, max_value_lines = 100 },
 	})
 
+	dap.listeners.on_config["autosave"] = function(config)
+		vim.cmd("wall")
+		return config
+	end
+
 	dap.listeners.after.event_initialized["dapui_config"] = function()
 		dapui.open()
 	end
