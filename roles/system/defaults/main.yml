@@ -12,6 +12,7 @@ system_default_pkg_versions:
   aws: "2.40.1"
   bat: "0.26.1"
   copilot: "1.0.105"
+  copier: "9.19.1"
   direnv: "2.38.2"
   docker_compose: "2.36.0"
   fd: "10.5.2"

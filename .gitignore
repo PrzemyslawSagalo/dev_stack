@@ -181,6 +181,7 @@ Session.vim
 
 # Secrets, private keys, certificates, and sensitive runtime state
 .env*
+!templates/envrc/template/.env*
 *.env
 *.key
 *.pem
