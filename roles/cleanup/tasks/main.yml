@@ -34,6 +34,15 @@
     - test-standards-discovery
   failed_when: false
 
+- name: Remove retired copier answers template files
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.config/dev_stack/templates/{{ item }}/template/{% raw %}{{ _copier_conf.answers_file }}{% endraw %}.jinja"
+    state: absent
+  loop:
+    - envrc
+    - dap-python
+  failed_when: false
+
 - name: Find source entries in Neovim configuration role
   ansible.builtin.find:
     paths: "{{ playbook_dir }}/roles/nvim/files/nvim"

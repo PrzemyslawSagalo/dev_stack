@@ -117,7 +117,7 @@ setup() {
     assert_output --partial "dev-stack-nvim"
 }
 
-@test "given the envrc copier template, when running copier copy with defaults, then .envrc, .env-dev, and .copier-answers.envrc.yml are generated" {
+@test "given the envrc copier template, when running copier copy with defaults, then .envrc and .env-dev are generated without .copier-answers files" {
     local target_dir="$BATS_TEST_TMPDIR/envrc-project"
     mkdir -p "$target_dir"
 
@@ -128,8 +128,12 @@ setup() {
     assert_file_not_empty "$target_dir/.envrc"
     assert_file_exists "$target_dir/.env-dev"
     assert_file_not_empty "$target_dir/.env-dev"
-    assert_file_exists "$target_dir/.copier-answers.envrc.yml"
-    assert_file_not_empty "$target_dir/.copier-answers.envrc.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.envrc.yml"
+
+    run find "$target_dir" -maxdepth 1 -name '.copier-answers*'
+    assert_success
+    assert_output ""
 
     # shellcheck disable=SC2016
     run grep -Fq 'export CURR_ENV="${CURR_ENV:-dev}"' "$target_dir/.envrc"
@@ -145,7 +149,7 @@ setup() {
     assert_success
 }
 
-@test "given both envrc and dap-python copier templates, when applied to the same directory, then dap_config.lua and .copier-answers.dap.yml are generated without answers-file conflict" {
+@test "given both envrc and dap-python copier templates, when applied to the same directory, then .envrc, .env-dev, and dap_config.lua are generated without .copier-answers files" {
     local target_dir="$BATS_TEST_TMPDIR/combined-project"
     mkdir -p "$target_dir"
 
@@ -156,11 +160,16 @@ setup() {
     assert_success
 
     assert_file_exists "$target_dir/.envrc"
-    assert_file_exists "$target_dir/.copier-answers.envrc.yml"
+    assert_file_exists "$target_dir/.env-dev"
     assert_file_exists "$target_dir/dap_config.lua"
     assert_file_not_empty "$target_dir/dap_config.lua"
-    assert_file_exists "$target_dir/.copier-answers.dap.yml"
-    assert_file_not_empty "$target_dir/.copier-answers.dap.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.envrc.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.dap.yml"
+
+    run find "$target_dir" -maxdepth 1 -name '.copier-answers*'
+    assert_success
+    assert_output ""
 
     run grep -q 'Run current file' "$target_dir/dap_config.lua"
     assert_success

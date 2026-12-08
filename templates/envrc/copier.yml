@@ -1,6 +1,5 @@
 ---
 _subdirectory: template
-_answers_file: .copier-answers.envrc.yml
 
 default_env:
   type: str
