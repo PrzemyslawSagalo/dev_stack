@@ -1,0 +1,17 @@
+---
+_subdirectory: template
+_answers_file: .copier-answers.envrc.yml
+
+default_env:
+  type: str
+  default: dev
+  help: Default environment name for .envrc and .env-<env>
+
+python_layout:
+  type: str
+  choices:
+    - poetry
+    - python3
+    - none
+  default: poetry
+  help: Direnv Python virtual environment layout

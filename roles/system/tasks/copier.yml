@@ -1,0 +1,44 @@
+---
+- name: Check installed Copier version
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/copier
+      - --version
+  register: system_copier_version
+  changed_when: false
+  failed_when: false
+
+- name: Install Copier CLI
+  when: >-
+    system_copier_version.rc != 0 or
+    ('copier ' ~ system_default_pkg_versions.copier) not in system_copier_version.stdout
+  block:
+    - name: Ensure shared uv directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - /opt/uv
+        - /opt/uv/tools
+        - /opt/uv/python
+
+    - name: Install Copier CLI via uv
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/uv
+          - tool
+          - install
+          - --force
+          - --python
+          - ">=3.12,<3.14"
+          - "copier=={{ system_default_pkg_versions.copier }}"
+      environment:
+        UV_TOOL_DIR: /opt/uv/tools
+        UV_TOOL_BIN_DIR: /usr/local/bin
+        UV_PYTHON_INSTALL_DIR: /opt/uv/python
+      register: system_copier_install
+      until: system_copier_install is success
+      retries: 3
+      delay: 5
+      changed_when: true
