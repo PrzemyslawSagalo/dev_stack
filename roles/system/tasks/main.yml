@@ -55,6 +55,10 @@
   ansible.builtin.import_tasks: skillspector.yml
   tags: skillspector
 
+- name: Import Copier CLI tasks
+  ansible.builtin.import_tasks: copier.yml
+  tags: copier
+
 - name: Import Starship prompt tasks
   ansible.builtin.import_tasks: starship.yml
   tags:

@@ -1,0 +1,10 @@
+export CURR_ENV="${CURR_ENV:-{{ default_env }}}"
+dotenv_if_exists .env
+dotenv_if_exists ".env-${CURR_ENV}"
+{% if python_layout == "poetry" -%}
+if command -v poetry >/dev/null 2>&1; then
+    layout poetry
+fi
+{% elif python_layout == "python3" -%}
+layout python3
+{% endif -%}

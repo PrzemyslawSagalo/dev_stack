@@ -339,3 +339,14 @@ setup() {
     assert_success
     assert_output --partial "SkillSpector v"
 }
+
+@test "given installed copier, when checking version, then copier prints pinned version" {
+    run copier --version
+    assert_success
+    assert_output --partial "copier 9.19.1"
+}
+
+@test "given deployed dotfiles, when checking copier templates, then envrc and dap-python copier.yml files exist" {
+    assert_file_exists "$HOME/.config/dev_stack/templates/envrc/copier.yml"
+    assert_file_exists "$HOME/.config/dev_stack/templates/dap-python/copier.yml"
+}

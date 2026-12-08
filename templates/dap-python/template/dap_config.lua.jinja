@@ -1,0 +1,60 @@
+local dap = require("dap")
+
+local python_path = os.getenv("PYTHON_INTERPRETER_PATH") or "python3"
+local env = {
+	PYTHONSTARTUP = os.getenv("PYTHONSTARTUP") or "",
+}
+
+dap.configurations.python = {
+	{
+		type = "python",
+		request = "launch",
+		name = "Run current file",
+		program = "${file}",
+		pythonPath = python_path,
+		env = env,
+		justMyCode = false,
+	},
+	{
+		type = "python",
+		request = "launch",
+		name = "Run current file with arguments",
+		program = "${file}",
+		args = function()
+			return vim.split(vim.fn.input("Arguments: "), " +", { trimempty = true })
+		end,
+		pythonPath = python_path,
+		env = env,
+		justMyCode = false,
+	},
+	{
+		type = "python",
+		request = "launch",
+		name = "pytest current file",
+		module = "pytest",
+		args = { "${file}" },
+		pythonPath = python_path,
+		env = env,
+		justMyCode = false,
+	},
+	{
+		type = "python",
+		request = "launch",
+		name = "pytest current file (-n auto)",
+		module = "pytest",
+		args = { "-n", "auto", "${file}" },
+		pythonPath = python_path,
+		env = env,
+		justMyCode = false,
+	},
+	{
+		type = "python",
+		request = "launch",
+		name = "pytest tests/",
+		module = "pytest",
+		args = { "tests/" },
+		pythonPath = python_path,
+		env = env,
+		justMyCode = false,
+	},
+}
