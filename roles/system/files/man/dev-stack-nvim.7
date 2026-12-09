@@ -115,8 +115,21 @@ DAP: toggle a breakpoint, set a conditional breakpoint, terminate, or clear
 breakpoints.
 .TP
 .B <leader>dm, <leader>df, <leader>dx
-DAP: toggle the UI, open a floating UI element, or debug the current Python
-test method.
+DAP: toggle the REPL-only UI, open a floating UI element, or debug the current
+Python test method.
+.TP
+.B <leader>de
+DAP (n/x): send the expression under the cursor or visual selection to the
+REPL and open the UI.
+.TP
+.B DAP REPL & completion
+.B nvim-dap-ui
+uses a single bottom REPL-only layout;
+.B cmp-dap
+provides completion in
+.B dap-repl
+(and
+.BR dapui_watches / dapui_hover ).
 .TP
 .B <M-\e>, <M-]>, <M-[>, <M-w>
 Copilot: accept a suggestion, select the next or previous suggestion, or
@@ -129,6 +142,14 @@ selector in normal or visual mode, or toggle the OpenCode terminal.
 .B <leader>oo, <leader>ol
 OpenCode: send a motion or visual selection range to OpenCode, or send the
 current line to OpenCode.
+.TP
+.B :DirenvExport
+Reload
+.B direnv
+env vars in Neovim without restarting (auto-runs on
+.B FocusGained
+and saving
+.IR .env* ).
 .SH "CORE OPTIONS"
 Core options disable GUI cursor-shape changes and error bells, enable absolute
 and relative line numbers, four-space
@@ -217,7 +238,4 @@ or
 .BR ":%sort! nu" .
 .SH "SEE ALSO"
 .BR dev-stack (7),
-.BR dev-stack-tools (7),
-.BR dev-stack-shell (7),
-.BR dev-stack-tmux (7),
 .BR nvim (1)

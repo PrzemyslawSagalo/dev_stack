@@ -1,6 +1,5 @@
 ---
 _subdirectory: template
-_answers_file: .copier-answers.envrc.yml
 
 default_env:
   type: str
@@ -10,8 +9,13 @@ default_env:
 python_layout:
   type: str
   choices:
-    - poetry
     - python3
     - none
-  default: poetry
+  default: python3
   help: Direnv Python virtual environment layout
+
+install_base_packages:
+  type: bool
+  default: true
+  when: "{{ python_layout == 'python3' }}"
+  help: Install base Python packages from ~/.config/dev_stack/python-base-requirements.txt
