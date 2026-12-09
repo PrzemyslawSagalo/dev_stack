@@ -202,3 +202,9 @@
     dest: "{{ ansible_env.HOME }}/.config/dev_stack/templates/"
     mode: "0644"
     directory_mode: "0755"
+
+- name: Deploy Python base requirements
+  ansible.builtin.copy:
+    src: dev_stack/python-base-requirements.txt
+    dest: "{{ ansible_env.HOME }}/.config/dev_stack/python-base-requirements.txt"
+    mode: "0644"

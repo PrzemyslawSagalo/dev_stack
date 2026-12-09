@@ -736,4 +736,79 @@ describe("neovim core options", function()
 			end
 		)
 	end)
+
+	describe("DapProjectConfig project dap_config.lua caching", function()
+		local orig_cwd
+		local test_dir
+		local dap_config_path
+
+		before_each(function()
+			orig_cwd = vim.fn.getcwd()
+			test_dir = vim.fn.tempname()
+			vim.fn.mkdir(test_dir, "p")
+			vim.fn.chdir(test_dir)
+			test_dir = vim.fn.getcwd()
+			dap_config_path = test_dir .. "/dap_config.lua"
+
+			vim.fn.writefile({
+				"vim.g.dap_test_load_count = (vim.g.dap_test_load_count or 0) + 1",
+			}, dap_config_path)
+
+			local trusted, trust_err = vim.secure.trust({ action = "allow", path = dap_config_path })
+			assert.is_true(trusted, tostring(trust_err))
+			vim.g.dap_test_load_count = 0
+		end)
+
+		after_each(function()
+			if orig_cwd then
+				vim.fn.chdir(orig_cwd)
+			end
+			if dap_config_path then
+				pcall(vim.secure.trust, { action = "remove", path = dap_config_path })
+			end
+			if test_dir then
+				vim.fs.rm(test_dir, { recursive = true, force = true })
+			end
+			vim.g.dap_test_load_count = nil
+		end)
+
+		it("given a trusted dap_config.lua, when opening two Python buffers, then it loads only once", function()
+			local py1 = test_dir .. "/first.py"
+			local py2 = test_dir .. "/second.py"
+			vim.fn.writefile({ "x = 1" }, py1)
+			vim.fn.writefile({ "y = 2" }, py2)
+
+			local buf1 = create_test_buf()
+			vim.api.nvim_set_current_buf(buf1)
+			vim.cmd("edit! " .. vim.fn.fnameescape(py1))
+			assert.are.same("python", vim.bo[buf1].filetype)
+
+			local buf2 = create_test_buf()
+			vim.api.nvim_set_current_buf(buf2)
+			vim.cmd("edit! " .. vim.fn.fnameescape(py2))
+			assert.are.same("python", vim.bo[buf2].filetype)
+
+			assert.are.equal(1, vim.g.dap_test_load_count)
+		end)
+
+		it(
+			"given a cached dap_config.lua, when saving dap_config.lua, then BufWritePost invalidates the cache and reloads it",
+			function()
+				local py1 = test_dir .. "/first.py"
+				vim.fn.writefile({ "x = 1" }, py1)
+
+				local py_buf = create_test_buf()
+				vim.api.nvim_set_current_buf(py_buf)
+				vim.cmd("edit! " .. vim.fn.fnameescape(py1))
+				assert.are.equal(1, vim.g.dap_test_load_count)
+
+				local dap_buf = create_test_buf()
+				vim.api.nvim_set_current_buf(dap_buf)
+				vim.cmd("edit! " .. vim.fn.fnameescape(dap_config_path))
+				vim.cmd("write")
+
+				assert.are.equal(2, vim.g.dap_test_load_count)
+			end
+		)
+	end)
 end)

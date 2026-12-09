@@ -117,7 +117,7 @@ setup() {
     assert_output --partial "dev-stack-nvim"
 }
 
-@test "given the envrc copier template, when running copier copy with defaults, then .envrc, .env-dev, and .copier-answers.envrc.yml are generated" {
+@test "given the envrc copier template, when running copier copy with defaults, then .envrc and .env-dev are generated without .copier-answers files" {
     local target_dir="$BATS_TEST_TMPDIR/envrc-project"
     mkdir -p "$target_dir"
 
@@ -128,8 +128,12 @@ setup() {
     assert_file_not_empty "$target_dir/.envrc"
     assert_file_exists "$target_dir/.env-dev"
     assert_file_not_empty "$target_dir/.env-dev"
-    assert_file_exists "$target_dir/.copier-answers.envrc.yml"
-    assert_file_not_empty "$target_dir/.copier-answers.envrc.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.envrc.yml"
+
+    run find "$target_dir" -maxdepth 1 -name '.copier-answers*'
+    assert_success
+    assert_output ""
 
     # shellcheck disable=SC2016
     run grep -Fq 'export CURR_ENV="${CURR_ENV:-dev}"' "$target_dir/.envrc"
@@ -137,7 +141,7 @@ setup() {
     # shellcheck disable=SC2016
     run grep -Fq 'dotenv_if_exists ".env-${CURR_ENV}"' "$target_dir/.envrc"
     assert_success
-    run grep -Fq 'layout poetry' "$target_dir/.envrc"
+    run grep -Fq 'layout python3' "$target_dir/.envrc"
     assert_success
     run grep -q '^# Environment variables for dev$' "$target_dir/.env-dev"
     assert_success
@@ -145,7 +149,7 @@ setup() {
     assert_success
 }
 
-@test "given both envrc and dap-python copier templates, when applied to the same directory, then dap_config.lua and .copier-answers.dap.yml are generated without answers-file conflict" {
+@test "given both envrc and dap-python copier templates, when applied to the same directory, then .envrc, .env-dev, and dap_config.lua are generated without .copier-answers files" {
     local target_dir="$BATS_TEST_TMPDIR/combined-project"
     mkdir -p "$target_dir"
 
@@ -156,12 +160,84 @@ setup() {
     assert_success
 
     assert_file_exists "$target_dir/.envrc"
-    assert_file_exists "$target_dir/.copier-answers.envrc.yml"
+    assert_file_exists "$target_dir/.env-dev"
     assert_file_exists "$target_dir/dap_config.lua"
     assert_file_not_empty "$target_dir/dap_config.lua"
-    assert_file_exists "$target_dir/.copier-answers.dap.yml"
-    assert_file_not_empty "$target_dir/.copier-answers.dap.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.envrc.yml"
+    assert_file_not_exists "$target_dir/.copier-answers.dap.yml"
+
+    run find "$target_dir" -maxdepth 1 -name '.copier-answers*'
+    assert_success
+    assert_output ""
 
     run grep -q 'Run current file' "$target_dir/dap_config.lua"
     assert_success
+}
+
+@test "given an envrc project generated with defaults, when allowing and executing direnv, then direnv activates a python3 virtualenv, exports CURR_ENV, and installs base packages" {
+    local target_dir="$BATS_TEST_TMPDIR/envrc-direnv-default"
+    mkdir -p "$target_dir"
+
+    run copier copy --defaults "$HOME/.config/dev_stack/templates/envrc" "$target_dir"
+    assert_success
+    assert_file_exists "$target_dir/.envrc"
+    assert_file_exists "$target_dir/.env-dev"
+
+    run direnv allow "$target_dir/.envrc"
+    assert_success
+
+    # shellcheck disable=SC2016
+    run env -u VIRTUAL_ENV -u CURR_ENV direnv exec "$target_dir" bash -c 'printf "VIRTUAL_ENV=%s\nCURR_ENV=%s\nPOETRY=%s\nPYTEST=%s\nHAS_DEPS=%s\n" "${VIRTUAL_ENV:-}" "${CURR_ENV:-}" "$(command -v poetry || true)" "$(command -v pytest || true)" "$(test -f "${VIRTUAL_ENV}/.dev_stack_deps" && echo yes || echo no)"'
+    assert_success
+    refute_output --partial "command not found"
+    assert_output --partial "VIRTUAL_ENV=$target_dir/.direnv/"
+    assert_output --partial "CURR_ENV=dev"
+    assert_output --partial "POETRY=$target_dir/.direnv/"
+    assert_output --partial "PYTEST=$target_dir/.direnv/"
+    assert_line "HAS_DEPS=yes"
+    assert_dir_exists "$target_dir/.direnv"
+}
+
+@test "given an envrc project generated with install_base_packages=false, when allowing and executing direnv, then direnv activates a python3 virtualenv without installing base packages" {
+    local target_dir="$BATS_TEST_TMPDIR/envrc-direnv-no-deps"
+    mkdir -p "$target_dir"
+
+    run copier copy --defaults -d install_base_packages=false "$HOME/.config/dev_stack/templates/envrc" "$target_dir"
+    assert_success
+    assert_file_exists "$target_dir/.envrc"
+    assert_file_exists "$target_dir/.env-dev"
+
+    run direnv allow "$target_dir/.envrc"
+    assert_success
+
+    # shellcheck disable=SC2016
+    run env -u VIRTUAL_ENV -u CURR_ENV direnv exec "$target_dir" bash -c 'printf "VIRTUAL_ENV=%s\nCURR_ENV=%s\nHAS_DEPS=%s\n" "${VIRTUAL_ENV:-}" "${CURR_ENV:-}" "$(test -f "${VIRTUAL_ENV}/.dev_stack_deps" && echo yes || echo no)"'
+    assert_success
+    refute_output --partial "command not found"
+    assert_output --partial "VIRTUAL_ENV=$target_dir/.direnv/"
+    assert_output --partial "CURR_ENV=dev"
+    assert_line "HAS_DEPS=no"
+    assert_dir_exists "$target_dir/.direnv"
+}
+
+@test "given an envrc project generated with python_layout=none, when allowing and executing direnv, then direnv exports CURR_ENV without creating .direnv" {
+    local target_dir="$BATS_TEST_TMPDIR/envrc-direnv-none"
+    mkdir -p "$target_dir"
+
+    run copier copy --defaults -d python_layout=none "$HOME/.config/dev_stack/templates/envrc" "$target_dir"
+    assert_success
+    assert_file_exists "$target_dir/.envrc"
+    assert_file_exists "$target_dir/.env-dev"
+
+    run direnv allow "$target_dir/.envrc"
+    assert_success
+
+    # shellcheck disable=SC2016
+    run env -u VIRTUAL_ENV -u CURR_ENV direnv exec "$target_dir" bash -c 'printf "VIRTUAL_ENV=%s\nCURR_ENV=%s\n" "${VIRTUAL_ENV:-}" "${CURR_ENV:-}"'
+    assert_success
+    refute_output --partial "command not found"
+    assert_line "VIRTUAL_ENV="
+    assert_output --partial "CURR_ENV=dev"
+    assert_dir_not_exists "$target_dir/.direnv"
 }
