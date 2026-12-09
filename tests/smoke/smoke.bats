@@ -350,3 +350,13 @@ setup() {
     assert_file_exists "$HOME/.config/dev_stack/templates/envrc/copier.yml"
     assert_file_exists "$HOME/.config/dev_stack/templates/dap-python/copier.yml"
 }
+
+@test "given deployed dotfiles, when checking python base requirements, then python-base-requirements.txt exists and is non-empty" {
+    assert_file_exists "$HOME/.config/dev_stack/python-base-requirements.txt"
+    assert_file_not_empty "$HOME/.config/dev_stack/python-base-requirements.txt"
+}
+
+@test "given deployed bash aliases, when checking pyreset alias, then pyreset is defined in ~/.bash_aliases" {
+    run grep -Fq "alias pyreset=" "$HOME/.bash_aliases"
+    assert_success
+}

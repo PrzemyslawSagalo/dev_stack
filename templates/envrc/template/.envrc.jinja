@@ -1,10 +1,12 @@
 export CURR_ENV="${CURR_ENV:-{{ default_env }}}"
 dotenv_if_exists .env
 dotenv_if_exists ".env-${CURR_ENV}"
-{% if python_layout == "poetry" -%}
-if command -v poetry >/dev/null 2>&1; then
-    layout poetry
-fi
-{% elif python_layout == "python3" -%}
+{% if python_layout == "python3" -%}
 layout python3
+{% if install_base_packages -%}
+if [[ ! -f "$VIRTUAL_ENV/.dev_stack_deps" && -f "$HOME/.config/dev_stack/python-base-requirements.txt" ]]; then
+    "$VIRTUAL_ENV/bin/pip" install --quiet -r "$HOME/.config/dev_stack/python-base-requirements.txt"
+    touch "$VIRTUAL_ENV/.dev_stack_deps"
+fi
+{% endif -%}
 {% endif -%}
