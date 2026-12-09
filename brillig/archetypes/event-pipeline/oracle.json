@@ -1,0 +1,11 @@
+{
+  "archetype": "event-pipeline",
+  "required_gates": ["likec4-validate", "ruff", "pyright", "test-lints", "arch-check", "pytest", "dst", "mutmut"],
+  "min_kill_rate": 0.65,
+  "dst": {
+    "seeds": 10,
+    "steps": 100,
+    "fault_rate": 0.25,
+    "targets": ["io", "clock", "network"]
+  }
+}

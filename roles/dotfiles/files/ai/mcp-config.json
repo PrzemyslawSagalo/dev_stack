@@ -11,6 +11,10 @@
         "CONFLUENCE_USERNAME": "${CONFLUENCE_USERNAME}",
         "CONFLUENCE_API_TOKEN": "${CONFLUENCE_API_TOKEN}"
       }
+    },
+    "likec4": {
+      "command": "npx",
+      "args": ["-y", "@likec4/mcp@1.61.1"]
     }
   }
 }

@@ -1,0 +1,11 @@
+{
+  "archetype": "lua-tooling",
+  "required_gates": ["likec4-validate", "luacheck", "stylua", "plenary-busted"],
+  "min_kill_rate": 0.0,
+  "dst": {
+    "seeds": 3,
+    "steps": 25,
+    "fault_rate": 0.1,
+    "targets": ["buffer", "uv"]
+  }
+}

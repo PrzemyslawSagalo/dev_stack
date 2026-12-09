@@ -1,0 +1,16 @@
+specification {
+  element system
+  element module
+}
+
+model {
+  plugin = system 'Lua Tooling' {
+    commands = module 'plugin.commands'
+    shell = module 'plugin.shell'
+    core = module 'plugin.core'
+
+    commands -> shell 'executes editor API side effects'
+    commands -> core 'computes pure state transitions'
+    shell -> core 'normalizes editor state into core values'
+  }
+}

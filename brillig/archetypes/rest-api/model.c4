@@ -1,0 +1,16 @@
+specification {
+  element system
+  element module
+}
+
+model {
+  service = system 'REST API Service' {
+    api = module 'service.api'
+    shell = module 'service.shell'
+    core = module 'service.core'
+
+    api -> shell 'invokes persistence and external clients'
+    api -> core 'evaluates pure domain rules'
+    shell -> core 'maps persisted records to domain types'
+  }
+}

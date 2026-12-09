@@ -1,0 +1,29 @@
+---
+- name: Check installed likec4 CLI version
+  ansible.builtin.shell: |
+    export NVM_DIR="$HOME/.nvm"
+    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+    likec4 --version
+  args:
+    executable: /bin/bash
+  register: system_likec4_version
+  changed_when: false
+  failed_when: false
+  become: false
+
+- name: Install likec4 CLI globally via npm
+  when: >-
+    system_likec4_version.rc != 0 or
+    system_default_pkg_versions.likec4 not in system_likec4_version.stdout
+  ansible.builtin.shell: |
+    export NVM_DIR="$HOME/.nvm"
+    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+    npm install -g "likec4@{{ system_default_pkg_versions.likec4 }}"
+  args:
+    executable: /bin/bash
+  register: system_likec4_install
+  until: system_likec4_install is success
+  retries: 3
+  delay: 5
+  changed_when: true
+  become: false

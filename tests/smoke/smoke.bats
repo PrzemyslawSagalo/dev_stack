@@ -48,6 +48,12 @@ setup() {
     assert_output --partial "v23."
 }
 
+@test "LikeC4 CLI is installed and runnable" {
+    run likec4 --version
+    assert_success
+    assert_output --partial "1.61.1"
+}
+
 @test "Git is installed and runnable" {
     run git --version
     assert_success
@@ -119,6 +125,8 @@ setup() {
     assert_file_permission 600 "$HOME/.config/ai/mcp-config.json"
     jq -e '.mcpServers.atlassian.command == "uvx"' "$HOME/.config/ai/mcp-config.json"
     jq -e '.mcpServers.atlassian.args[0] | startswith("mcp-atlassian==")' "$HOME/.config/ai/mcp-config.json"
+    jq -e '.mcpServers.likec4.command == "npx"' "$HOME/.config/ai/mcp-config.json"
+    jq -e '.mcpServers.likec4.args | any(contains("@likec4/mcp"))' "$HOME/.config/ai/mcp-config.json"
 
     run copilot instruction list
     assert_success
@@ -127,6 +135,7 @@ setup() {
     assert_success
     assert_output --partial "conventional-commit"
     assert_output --partial "issue-author"
+    assert_output --partial "brillig"
 }
 
 @test "given deployed bash aliases, when sourced in bash, then cop function is defined" {

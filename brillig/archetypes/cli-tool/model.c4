@@ -1,0 +1,16 @@
+specification {
+  element system
+  element module
+}
+
+model {
+  tool = system 'CLI Tool' {
+    cli = module 'tool.cli'
+    shell = module 'tool.shell'
+    core = module 'tool.core'
+
+    cli -> shell 'runs filesystem and subprocess adapters'
+    cli -> core 'builds pure domain plans'
+    shell -> core 'transforms pure data models'
+  }
+}

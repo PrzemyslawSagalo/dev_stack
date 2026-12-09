@@ -35,6 +35,10 @@
 - name: Import Neovim build tasks
   ansible.builtin.import_tasks: nvim.yml
 
+- name: Import LikeC4 CLI tasks
+  ansible.builtin.import_tasks: likec4.yml
+  tags: likec4
+
 - name: Import Lazygit tasks
   ansible.builtin.import_tasks: lazygit.yml
 

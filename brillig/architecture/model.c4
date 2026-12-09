@@ -1,0 +1,34 @@
+specification {
+  element system
+  element module
+}
+
+model {
+  brillig = system 'Brillig Verification Framework' {
+    description 'Evidence-based 5-stage software production and verification engine'
+
+    cli = module 'brillig.cli' {
+      description 'CLI entry points and command dispatch'
+    }
+
+    shell = module 'brillig.shell' {
+      description 'Dependency-injected imperative shell for LikeC4, import-linter, pytest, mutmut, and subprocess runners'
+    }
+
+    core = module 'brillig.core' {
+      description 'Pure undecorated functional core: three-valued verdicts, provenance, subgraph verifier, AST test lints, DST scheduler'
+    }
+
+    cli -> shell 'invokes imperative runners and reporters'
+    cli -> core 'formats and evaluates pure domain models'
+    shell -> core 'delegates verdict aggregation, subgraph verification, AST lints, and DST scheduling'
+  }
+}
+
+views {
+  view index {
+    title 'Brillig Functional Core / Imperative Shell Architecture'
+    include *
+    include brillig.*
+  }
+}

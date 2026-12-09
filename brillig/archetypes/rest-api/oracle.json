@@ -1,0 +1,11 @@
+{
+  "archetype": "rest-api",
+  "required_gates": ["likec4-validate", "ruff", "pyright", "test-lints", "arch-check", "pytest", "dst", "mutmut"],
+  "min_kill_rate": 0.6,
+  "dst": {
+    "seeds": 5,
+    "steps": 60,
+    "fault_rate": 0.2,
+    "targets": ["db", "network", "clock"]
+  }
+}

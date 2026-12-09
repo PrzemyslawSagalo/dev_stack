@@ -1,0 +1,28 @@
+specification {
+  element system
+  element module
+}
+
+model {
+  ledger = system 'Ledger Vertical Slice' {
+    description 'Minimal double-entry transfer slice verifying LikeC4 -> core/shell -> Hypothesis + DST -> mutmut'
+
+    shell = module 'ledger_slice.shell' {
+      description 'Dependency-injected store and fault-injecting transfer executor'
+    }
+
+    core = module 'ledger_slice.core' {
+      description 'Pure undecorated transfer state transitions and balance conservation invariants'
+    }
+
+    shell -> core 'delegates pure transfer validation and balance updates'
+  }
+}
+
+views {
+  view index {
+    title 'Ledger Slice Architecture'
+    include *
+    include ledger.*
+  }
+}

@@ -20,6 +20,7 @@ system_default_pkg_versions:
   go: "1.24.1"
   helm: "3.22.1"
   lazygit: "0.66.1"
+  likec4: "1.61.1"
   luacheck: "1.0.0"
   node: "23"
   nvim: "0.12.6"

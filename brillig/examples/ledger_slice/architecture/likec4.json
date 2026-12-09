@@ -1,0 +1,26 @@
+{
+  "elements": {
+    "ledger": {
+      "id": "ledger",
+      "kind": "system",
+      "title": "Ledger Vertical Slice"
+    },
+    "ledger.shell": {
+      "id": "ledger_slice.shell",
+      "kind": "module",
+      "title": "ledger_slice.shell"
+    },
+    "ledger.core": {
+      "id": "ledger_slice.core",
+      "kind": "module",
+      "title": "ledger_slice.core"
+    }
+  },
+  "relations": {
+    "shell_to_core": {
+      "id": "shell_to_core",
+      "source": { "model": "ledger_slice.shell" },
+      "target": { "model": "ledger_slice.core" }
+    }
+  }
+}

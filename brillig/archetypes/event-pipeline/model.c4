@@ -1,0 +1,16 @@
+specification {
+  element system
+  element module
+}
+
+model {
+  pipeline = system 'Event Pipeline' {
+    cli = module 'pipeline.cli'
+    shell = module 'pipeline.shell'
+    core = module 'pipeline.core'
+
+    cli -> shell 'bootstraps consumers and sinks'
+    cli -> core 'loads pure config models'
+    shell -> core 'dispatches decoded events to pure reducers'
+  }
+}

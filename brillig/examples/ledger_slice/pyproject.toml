@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ledger-slice"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = ["brillig"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+python_functions = ["given_*", "test_*"]
+
+[tool.mutmut]
+paths_to_mutate = ["ledger_slice/core.py"]
+also_copy = ["ledger_slice"]
+pytest_add_cli_args_test_selection = ["tests"]
+
+[tool.importlinter]
+root_package = "ledger_slice"
+
+[[tool.importlinter.contracts]]
+name = "Ledger Slice Layering"
+type = "layers"
+layers = [
+    "ledger_slice.shell",
+    "ledger_slice.core",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pyright]
+pythonVersion = "3.12"
+venvPath = "../.."
+venv = ".venv"
+extraPaths = ["../.."]
+typeCheckingMode = "standard"
+include = ["ledger_slice", "tests"]
