@@ -103,9 +103,45 @@ describe("copilot keymaps and collision protection", function()
 end)
 
 describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
+	local tracked_bufs = {}
+
+	local function get_dap_repl_lines()
+		local repl_buf = vim.iter(vim.api.nvim_list_bufs()):find(function(b)
+			return vim.bo[b].filetype == "dap-repl"
+		end)
+		return repl_buf and vim.api.nvim_buf_get_lines(repl_buf, 0, -1, false) or nil
+	end
+
+	local function open_scratch_buf(lines)
+		local buf = vim.api.nvim_create_buf(false, true)
+		table.insert(tracked_bufs, buf)
+		vim.api.nvim_win_set_buf(0, buf)
+		vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+		vim.api.nvim_win_set_cursor(0, { 1, 0 })
+		return buf
+	end
+
+	local function send_de(prefix)
+		local keys = (prefix or "") .. (vim.g.mapleader or " ") .. "de"
+		vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "x", false)
+	end
+
+	local function get_cmp_source_names()
+		return vim.tbl_map(function(s)
+			return s.name
+		end, require("cmp").get_config().sources)
+	end
+
 	after_each(function()
+		require("dap.repl").clear()
 		require("dapui").close()
 		vim.cmd("silent! only!")
+		for _, buf in ipairs(tracked_bufs) do
+			if vim.api.nvim_buf_is_valid(buf) then
+				vim.api.nvim_buf_delete(buf, { force = true })
+			end
+		end
+		tracked_bufs = {}
 	end)
 
 	it(
@@ -141,6 +177,7 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 			local closure_mappings = {
 				{ lhs = "<leader>dk", desc = "Debug: Conditional Breakpoint" },
 				{ lhs = "<leader>df", desc = "Debug: Float Element" },
+				{ lhs = "<leader>de", desc = "Debug: Send to REPL" },
 			}
 
 			for _, mapping in ipairs(closure_mappings) do
@@ -152,32 +189,50 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 		end
 	)
 
+	it("given Neovim with DAP loaded, when inspecting visual mode <leader>de mapping, then it is registered", function()
+		local visual_de = vim.fn.maparg("<leader>de", "x", false, true)
+		assert.is_false(vim.tbl_isempty(visual_de), "Visual mapping not found for <leader>de")
+		assert.are.equal("function", type(visual_de.callback), "Expected callback function for visual <leader>de")
+		assert.are.equal("Debug: Send to REPL", visual_de.desc)
+	end)
+
 	it(
-		"given a single-window layout with DAP listeners, when event_initialized fires, then dapui opens additional windows",
+		"given a single-window layout with DAP listeners, when event_initialized fires, "
+			.. "then dapui opens only the REPL window at the bottom with height 15",
 		function()
 			local dap = require("dap")
+			local main_win = vim.api.nvim_get_current_win()
 			assert.are.same(1, #vim.api.nvim_tabpage_list_wins(0))
 
 			dap.listeners.after.event_initialized["dapui_config"]()
 
-			assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
+			local wins = vim.api.nvim_tabpage_list_wins(0)
+			assert.are.same(2, #wins)
+			local repl_win = vim.iter(wins):find(function(w)
+				return w ~= main_win
+			end)
+			assert.is_not_nil(repl_win)
+			local repl_buf = vim.api.nvim_win_get_buf(repl_win)
+			assert.are.same("dap-repl", vim.bo[repl_buf].filetype)
+			assert.are.same(15, vim.api.nvim_win_get_height(repl_win))
+			assert.is_true(vim.api.nvim_win_get_position(repl_win)[1] > vim.api.nvim_win_get_position(main_win)[1])
 		end
 	)
 
 	it("given open dapui, when inspecting event_terminated, then dapui_config is nil and layout stays open", function()
 		local dap = require("dap")
 		require("dapui").open()
-		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
+		assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
 		assert.is_nil(dap.listeners.before.event_terminated["dapui_config"])
-		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
+		assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
 	end)
 
 	it("given open dapui, when inspecting event_exited, then dapui_config is nil and layout stays open", function()
 		local dap = require("dap")
 		require("dapui").open()
-		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
+		assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
 		assert.is_nil(dap.listeners.before.event_exited["dapui_config"])
-		assert.is_true(#vim.api.nvim_tabpage_list_wins(0) > 1)
+		assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
 	end)
 
 	it("given a 100x50 screen, when calculating float dimensions, then they are 90% of the screen", function()
@@ -194,6 +249,151 @@ describe("dap runtime keymaps & lifecycle (zero-mock real plugins)", function()
 		local dap = require("plugins.dap")
 		assert.are.same({ width = 9, height = 9 }, dap.get_float_dimensions(10, 10))
 	end)
+
+	it(
+		"given a compound expression with cursor on the attribute, when pressing <leader>de in normal mode, "
+			.. "then dapui opens and sends <cexpr> to DAP REPL",
+		function()
+			open_scratch_buf({ "obj.attr = 1" })
+			vim.api.nvim_win_set_cursor(0, { 1, 4 })
+			send_de()
+
+			assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
+			local repl_lines = get_dap_repl_lines()
+			assert.is_not_nil(repl_lines)
+			assert.is_true(vim.tbl_contains(repl_lines, "dap> obj.attr"))
+		end
+	)
+
+	it("given an empty line, when pressing <leader>de in normal mode, then dapui does not open", function()
+		open_scratch_buf({ "" })
+		send_de()
+
+		assert.are.same(1, #vim.api.nvim_tabpage_list_wins(0))
+	end)
+
+	it(
+		"given a sub-line charwise visual selection with brackets, when pressing <leader>de, "
+			.. "then dapui opens, sends only the selected expression to DAP REPL, and returns to normal mode",
+		function()
+			open_scratch_buf({ "res = df[df['a'] > 0] + 1" })
+			vim.api.nvim_win_set_cursor(0, { 1, 6 })
+			send_de("v2f]")
+
+			assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
+			assert.are.equal("n", vim.api.nvim_get_mode().mode)
+			local repl_lines = get_dap_repl_lines()
+			assert.is_not_nil(repl_lines)
+			assert.is_true(vim.tbl_contains(repl_lines, "dap> df[df['a'] > 0]"))
+		end
+	)
+
+	it(
+		"given a two-line visual-line selection, when pressing <leader>de, "
+			.. "then dapui opens, sends both lines to DAP REPL, and returns to normal mode",
+		function()
+			open_scratch_buf({ "x = 1", "y = 2" })
+			send_de("Vj")
+
+			assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
+			assert.are.equal("n", vim.api.nvim_get_mode().mode)
+			local repl_lines = get_dap_repl_lines()
+			assert.is_not_nil(repl_lines)
+			assert.is_true(vim.tbl_contains(repl_lines, "dap> x = 1"))
+			assert.is_true(vim.tbl_contains(repl_lines, "y = 2"))
+		end
+	)
+
+	it(
+		"given a multi-line visual-block selection, when pressing <leader>de, "
+			.. "then dapui opens, sends the block lines to DAP REPL, and returns to normal mode",
+		function()
+			open_scratch_buf({ "aa11bb", "cc22dd" })
+			vim.api.nvim_win_set_cursor(0, { 1, 2 })
+			send_de("<C-v>jl")
+
+			assert.are.same(2, #vim.api.nvim_tabpage_list_wins(0))
+			assert.are.equal("n", vim.api.nvim_get_mode().mode)
+			local repl_lines = get_dap_repl_lines()
+			assert.is_not_nil(repl_lines)
+			assert.is_true(vim.tbl_contains(repl_lines, "dap> 11"))
+			assert.is_true(vim.tbl_contains(repl_lines, "22"))
+		end
+	)
+
+	it("given Neovim with cmp-dap installed, when inspecting registered cmp sources, then dap is registered", function()
+		local registered = vim.tbl_map(function(s)
+			return s.name
+		end, require("cmp").get_registered_sources())
+		assert.is_true(vim.tbl_contains(registered, "dap"))
+	end)
+
+	it(
+		"given an open dapui REPL window, when inspecting cmp config on the real dap-repl buffer, "
+			.. "then dap source is active and enabled",
+		function()
+			local main_win = vim.api.nvim_get_current_win()
+			require("dapui").open()
+			local repl_win = vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(w)
+				return w ~= main_win
+			end)
+			assert.is_not_nil(repl_win)
+			vim.api.nvim_set_current_win(repl_win)
+
+			assert.are.same({ "dap" }, get_cmp_source_names())
+			assert.is_true(require("cmp").get_config().enabled())
+		end
+	)
+
+	it("given a dapui_watches buffer, when inspecting cmp config, then dap source is active", function()
+		local buf = open_scratch_buf({})
+		vim.bo[buf].filetype = "dapui_watches"
+		assert.are.same({ "dap" }, get_cmp_source_names())
+	end)
+
+	it("given a dapui_hover buffer, when inspecting cmp config, then dap source is active", function()
+		local buf = open_scratch_buf({})
+		vim.bo[buf].filetype = "dapui_hover"
+		assert.are.same({ "dap" }, get_cmp_source_names())
+	end)
+
+	it("given a non-DAP prompt buffer, when evaluating cmp enabled, then it returns false", function()
+		local buf = open_scratch_buf({})
+		vim.bo[buf].buftype = "prompt"
+		vim.bo[buf].filetype = "TelescopePrompt"
+		assert.is_false(require("cmp").get_config().enabled())
+	end)
+
+	it("given a normal python buffer, when evaluating cmp enabled, then it returns true", function()
+		local buf = open_scratch_buf({})
+		vim.bo[buf].buftype = ""
+		vim.bo[buf].filetype = "python"
+		assert.is_true(require("cmp").get_config().enabled())
+	end)
+
+	it("given Neovim with dap config, when requiring nvim-dap-virtual-text, then it fails to load", function()
+		assert.is_false((pcall(require, "nvim-dap-virtual-text")))
+	end)
+
+	it(
+		"given Mason debugpy installed, when resolving dap.adapters.python, "
+			.. "then it points to mason debugpy venv python",
+		function()
+			local expected_python = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python"
+			assert.are.same(1, vim.fn.executable(expected_python))
+			assert.are.same(expected_python, require("plugins.dap").get_python_adapter())
+
+			local resolved_adapter
+			require("dap").adapters.python(function(adapter)
+				resolved_adapter = adapter
+			end, { type = "python", request = "launch" })
+
+			assert.is_not_nil(resolved_adapter)
+			assert.are.same("executable", resolved_adapter.type)
+			assert.are.same(expected_python, resolved_adapter.command)
+			assert.are.same({ "-m", "debugpy.adapter" }, resolved_adapter.args)
+		end
+	)
 end)
 
 describe("dap autosave on_config hook", function()
