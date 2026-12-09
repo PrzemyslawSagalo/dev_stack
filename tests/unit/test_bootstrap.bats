@@ -118,3 +118,168 @@ EOF
     assert_success
     assert_output --partial "DEST_DIR=$REPO_DIR"
 }
+
+@test "given a preset version, when invoking resolve_version, then it is preserved without calling git or curl" {
+    local bin_dir="$BATS_TEST_TMPDIR/bin"
+    local git_marker="$BATS_TEST_TMPDIR/git.called"
+    local curl_marker="$BATS_TEST_TMPDIR/curl.called"
+    mkdir -p "$bin_dir"
+    ln -s "$(command -v dirname)" "$bin_dir/dirname"
+    cat <<EOF >"$bin_dir/git"
+#!/bin/bash
+: >'$git_marker'
+echo "v9.9.9"
+EOF
+    cat <<EOF >"$bin_dir/curl"
+#!/bin/bash
+: >'$curl_marker'
+echo "https://github.com/PrzemyslawSagalo/dev_stack/releases/tag/v9.9.9"
+EOF
+    chmod +x "$bin_dir/git" "$bin_dir/curl"
+
+    run bash -c "
+        PATH='$bin_dir'
+        DEV_STACK_VERSION='v0.5.0'
+        BOOTSTRAP_SOURCE_ONLY=1 . '$BOOTSTRAP_SCRIPT'
+        resolve_version
+        echo \"\$DEV_STACK_VERSION\"
+    "
+
+    assert_success
+    assert_output "v0.5.0"
+    assert_file_not_exists "$git_marker"
+    assert_file_not_exists "$curl_marker"
+}
+
+@test "given an unset version and git with tags on path, when invoking resolve_version, then it resolves from git describe" {
+    local bin_dir="$BATS_TEST_TMPDIR/bin"
+    mkdir -p "$bin_dir"
+    ln -s "$(command -v dirname)" "$bin_dir/dirname"
+    cat <<'EOF' >"$bin_dir/git"
+#!/bin/bash
+case "$*" in
+    *"describe --tags --abbrev=0"*)
+        echo "v1.2.3"
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+EOF
+    chmod +x "$bin_dir/git"
+
+    run bash -c "
+        PATH='$bin_dir'
+        unset DEV_STACK_VERSION
+        BOOTSTRAP_SOURCE_ONLY=1 . '$BOOTSTRAP_SCRIPT'
+        resolve_version
+        echo \"\$DEV_STACK_VERSION\"
+    "
+
+    assert_success
+    assert_output "v1.2.3"
+}
+
+@test "given an unset version, failing git, and curl redirecting to a release tag url, when invoking resolve_version, then it resolves the tag from curl" {
+    local bin_dir="$BATS_TEST_TMPDIR/bin"
+    mkdir -p "$bin_dir"
+    ln -s "$(command -v dirname)" "$bin_dir/dirname"
+    cat <<'EOF' >"$bin_dir/git"
+#!/bin/bash
+exit 1
+EOF
+    cat <<'EOF' >"$bin_dir/curl"
+#!/bin/bash
+echo "https://github.com/PrzemyslawSagalo/dev_stack/releases/tag/v1.2.3"
+EOF
+    chmod +x "$bin_dir/git" "$bin_dir/curl"
+
+    run bash -c "
+        PATH='$bin_dir'
+        unset DEV_STACK_VERSION
+        BOOTSTRAP_SOURCE_ONLY=1 . '$BOOTSTRAP_SCRIPT'
+        resolve_version
+        echo \"\$DEV_STACK_VERSION\"
+    "
+
+    assert_success
+    assert_output "v1.2.3"
+}
+
+@test "given an unset version, failing git, and curl returning a url ending in /latest, when invoking resolve_version, then it falls back to latest" {
+    local bin_dir="$BATS_TEST_TMPDIR/bin"
+    mkdir -p "$bin_dir"
+    ln -s "$(command -v dirname)" "$bin_dir/dirname"
+    cat <<'EOF' >"$bin_dir/git"
+#!/bin/bash
+exit 1
+EOF
+    cat <<'EOF' >"$bin_dir/curl"
+#!/bin/bash
+echo "https://github.com/PrzemyslawSagalo/dev_stack/releases/latest"
+EOF
+    chmod +x "$bin_dir/git" "$bin_dir/curl"
+
+    run bash -c "
+        PATH='$bin_dir'
+        unset DEV_STACK_VERSION
+        BOOTSTRAP_SOURCE_ONLY=1 . '$BOOTSTRAP_SCRIPT'
+        resolve_version
+        echo \"\$DEV_STACK_VERSION\"
+    "
+
+    assert_success
+    assert_output "latest"
+}
+
+@test "given an unset version, failing git, and curl returning a url ending in /releases, when invoking resolve_version, then it falls back to latest" {
+    local bin_dir="$BATS_TEST_TMPDIR/bin"
+    mkdir -p "$bin_dir"
+    ln -s "$(command -v dirname)" "$bin_dir/dirname"
+    cat <<'EOF' >"$bin_dir/git"
+#!/bin/bash
+exit 1
+EOF
+    cat <<'EOF' >"$bin_dir/curl"
+#!/bin/bash
+echo "https://github.com/PrzemyslawSagalo/dev_stack/releases"
+EOF
+    chmod +x "$bin_dir/git" "$bin_dir/curl"
+
+    run bash -c "
+        PATH='$bin_dir'
+        unset DEV_STACK_VERSION
+        BOOTSTRAP_SOURCE_ONLY=1 . '$BOOTSTRAP_SCRIPT'
+        resolve_version
+        echo \"\$DEV_STACK_VERSION\"
+    "
+
+    assert_success
+    assert_output "latest"
+}
+
+@test "given an unset version and both git and curl failing, when invoking resolve_version, then it falls back to latest" {
+    local bin_dir="$BATS_TEST_TMPDIR/bin"
+    mkdir -p "$bin_dir"
+    ln -s "$(command -v dirname)" "$bin_dir/dirname"
+    cat <<'EOF' >"$bin_dir/git"
+#!/bin/bash
+exit 1
+EOF
+    cat <<'EOF' >"$bin_dir/curl"
+#!/bin/bash
+exit 1
+EOF
+    chmod +x "$bin_dir/git" "$bin_dir/curl"
+
+    run bash -c "
+        PATH='$bin_dir'
+        unset DEV_STACK_VERSION
+        BOOTSTRAP_SOURCE_ONLY=1 . '$BOOTSTRAP_SCRIPT'
+        resolve_version
+        echo \"\$DEV_STACK_VERSION\"
+    "
+
+    assert_success
+    assert_output "latest"
+}
