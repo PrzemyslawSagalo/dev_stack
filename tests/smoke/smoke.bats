@@ -334,3 +334,8 @@ setup() {
     run grep -Fq "alias pyreset=" "$HOME/.bash_aliases"
     assert_success
 }
+
+@test "given installed tmux plugins, when checking plugin entrypoints, then resurrect.tmux and continuum.tmux exist" {
+    assert_file_exists "/usr/local/share/tmux-plugins/tmux-resurrect/resurrect.tmux"
+    assert_file_exists "/usr/local/share/tmux-plugins/tmux-continuum/continuum.tmux"
+}
