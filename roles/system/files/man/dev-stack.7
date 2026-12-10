@@ -51,12 +51,24 @@ and sourced from
 .B lg
 .I lazygit
 .TP
-.B gsquash [commit-hash]
+.B gsquash [-y|--yes] [commit-hash]
 Shell function collapsing commits after
 .I commit-hash
-(or the first commit ahead of the detected base branch) into it, preserving its
-message via soft reset and amend. Requires a clean working tree, an ancestor
-target, and no merge commits.
+(or the first commit ahead of all detected base refs) into it, preserving its
+message via soft reset and amend. When invoked without
+.IR commit-hash ,
+fetches the remote base branch from
+.B origin
+(if configured) and excludes all local and remote base refs so already-merged
+commits are never rewritten. When invoked with an explicit
+.IR commit-hash ,
+refuses to rewrite commits already reachable from remote base branches. Prompts
+with the commit count and target commit summary for confirmation unless
+.B -y
+or
+.B --yes
+is passed. Requires a clean working tree, an ancestor target, and no merge
+commits.
 .TP
 .B tnwc
 .I tmux new-window -c $(pwd)
