@@ -360,6 +360,20 @@ on the first monitor and join with
 .BI "tmux new-session -t " target\c
 ) on the second. Uses tmux's native session grouping.
 .TP
+.B Session persistence (tmux-resurrect & tmux-continuum)
+Installed under
+.IR /usr/local/share/tmux-plugins/ .
+.B tmux-resurrect
+saves and restores tmux sessions manually with
+.B prefix + Ctrl-s
+(save) and
+.B prefix + Ctrl-r
+(restore).
+.B tmux-continuum
+automatically saves sessions in the background and restores the last saved
+environment on tmux server start
+.RB ( "@continuum-restore 'on'" ).
+.TP
 .B macOS (iTerm2)
 Enable
 .B "Settings -> General -> Selection -> Applications in terminal may access clipboard"

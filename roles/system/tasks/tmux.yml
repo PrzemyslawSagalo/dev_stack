@@ -75,3 +75,23 @@
       loop:
         - /tmp/tmux
         - /tmp/tmux.tar.gz
+
+- name: Install tmux plugins
+  ansible.builtin.git:
+    repo: "{{ item.repo }}"
+    dest: "/usr/local/share/tmux-plugins/{{ item.name }}"
+    version: "{{ item.version }}"
+    force: true
+  loop:
+    - name: tmux-resurrect
+      repo: https://github.com/tmux-plugins/tmux-resurrect.git
+      version: "{{ system_default_pkg_versions.tmux_resurrect.git_repo_commit_hash }}"
+    - name: tmux-continuum
+      repo: https://github.com/tmux-plugins/tmux-continuum.git
+      version: "{{ system_default_pkg_versions.tmux_continuum.git_repo_commit_hash }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: system_tmux_plugin_git
+  until: system_tmux_plugin_git is success
+  retries: 3
+  delay: 5
