@@ -13,16 +13,33 @@ alias geb='export cb=$(gcb)'
 alias lg='lazygit'
 
 gsquash() {
-    if [ "$#" -eq 1 ] && { [ "$1" = "-h" ] || [ "$1" = "--help" ]; }; then
-        echo "Usage: gsquash [commit-hash]"
-        echo "Collapse all commits after <commit-hash> (default: first commit on branch) into it, preserving its commit message."
-        return 0
-    fi
+    local auto_yes=0
+    local commit_arg=""
 
-    if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ -z "$1" ]; }; then
-        echo "Usage: gsquash [commit-hash]" >&2
-        return 1
-    fi
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            -h | --help)
+                echo "Usage: gsquash [-y|--yes] [commit-hash]"
+                echo "Collapse all commits after <commit-hash> (default: first commit on branch) into it, preserving its commit message."
+                return 0
+                ;;
+            -y | --yes)
+                auto_yes=1
+                ;;
+            -* | "")
+                echo "Usage: gsquash [-y|--yes] [commit-hash]" >&2
+                return 1
+                ;;
+            *)
+                if [ -n "$commit_arg" ]; then
+                    echo "Usage: gsquash [-y|--yes] [commit-hash]" >&2
+                    return 1
+                fi
+                commit_arg="$1"
+                ;;
+        esac
+        shift
+    done
 
     if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         echo "Error: not inside a git work tree" >&2
@@ -35,46 +52,103 @@ gsquash() {
     fi
 
     local target=""
-    if [ "$#" -eq 1 ]; then
-        target="$(git rev-parse --verify "${1}^{commit}" 2>/dev/null)" || {
-            echo "Error: invalid commit '$1'" >&2
+    if [ -n "$commit_arg" ]; then
+        target="$(git rev-parse --verify --quiet "${commit_arg}^{commit}")" || {
+            echo "Error: invalid commit '$commit_arg'" >&2
             return 1
         }
 
-        if ! git merge-base --is-ancestor "$target" HEAD 2>/dev/null; then
-            echo "Error: commit '$1' is not an ancestor of HEAD" >&2
+        if ! git merge-base --is-ancestor "$target" HEAD; then
+            echo "Error: commit '$commit_arg' is not an ancestor of HEAD" >&2
             return 1
         fi
+
+        local ref
+        for ref in origin/main origin/master origin/HEAD; do
+            if git rev-parse --verify --quiet "${ref}^{commit}" >/dev/null &&
+                git merge-base --is-ancestor "$target" "$ref"; then
+                echo "Error: commit '$commit_arg' is already on '$ref'; refusing to rewrite base branch history" >&2
+                return 1
+            fi
+        done
     else
-        local base_ref=""
+        local origin_head=""
+        local -a fetch_branches=()
+        local branch
+        if origin_head="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD)"; then
+            fetch_branches+=("${origin_head#origin/}")
+        else
+            for branch in main master; do
+                if git rev-parse --verify --quiet "refs/remotes/origin/${branch}^{commit}" >/dev/null; then
+                    fetch_branches+=("$branch")
+                fi
+            done
+        fi
+
+        if git remote get-url origin >/dev/null 2>&1; then
+            for branch in "${fetch_branches[@]}"; do
+                if ! git fetch --quiet origin "$branch"; then
+                    echo "Error: failed to fetch 'origin/$branch'; check network or pass <commit-hash> explicitly" >&2
+                    return 1
+                fi
+            done
+        fi
+
+        local -a base_candidates=(origin/HEAD origin/main origin/master main master)
+        if [ -n "$origin_head" ]; then
+            local local_head_branch="${origin_head#origin/}"
+            if [ -n "$local_head_branch" ] && [ "$local_head_branch" != "main" ] && [ "$local_head_branch" != "master" ]; then
+                base_candidates+=("$local_head_branch")
+            fi
+        fi
+
+        local -a base_refs=()
         local candidate
-        for candidate in origin/HEAD origin/main origin/master main master; do
+        for candidate in "${base_candidates[@]}"; do
             if git rev-parse --verify --quiet "${candidate}^{commit}" >/dev/null; then
-                base_ref="$candidate"
-                break
+                base_refs+=("$candidate")
             fi
         done
 
-        if [ -z "$base_ref" ]; then
+        if [ "${#base_refs[@]}" -eq 0 ]; then
             echo "Error: could not determine base branch (main/master); specify <commit-hash> explicitly" >&2
             return 1
         fi
 
-        target="$(git rev-list --reverse "${base_ref}..HEAD" 2>/dev/null | head -n 1)"
+        target="$(git rev-list HEAD --not "${base_refs[@]}" | tail -n 1)"
         if [ -z "$target" ]; then
-            echo "Error: no commits on current branch ahead of '$base_ref'" >&2
+            echo "Error: no commits on current branch ahead of base branch (${base_refs[*]})" >&2
             return 1
         fi
     fi
 
     if [ "$(git rev-list --merges --count "${target}..HEAD")" -gt 0 ]; then
-        echo "Error: merge commits exist between '${1:-$target}' and HEAD; rebase onto main first" >&2
+        echo "Error: merge commits exist between '${commit_arg:-$target}' and HEAD; rebase onto main first" >&2
         return 1
     fi
 
     if [ "$target" = "$(git rev-parse HEAD)" ]; then
         echo "Nothing to squash: HEAD is already at target commit"
         return 0
+    fi
+
+    if [ "$auto_yes" -eq 0 ]; then
+        local count
+        local target_summary
+        count="$(git rev-list --count "${target}..HEAD")"
+        target_summary="$(git log -1 --format='%h %s' "$target")"
+        printf 'Squash %s commit(s) into %s? [y/N] ' "$count" "$target_summary"
+        local reply=""
+        if ! read -r reply; then
+            echo ""
+        fi
+        case "${reply,,}" in
+            y | yes) ;;
+            *)
+                echo "Aborted"
+                return 1
+                ;;
+        esac
     fi
 
     git reset --soft "$target" && git commit --amend --no-edit
