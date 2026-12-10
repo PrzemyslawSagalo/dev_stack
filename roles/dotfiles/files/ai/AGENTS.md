@@ -40,7 +40,7 @@
   - `standards/workflow.md` — Ground truth verification and holistic issue deduplication.
 
 ## Reference Cheat Sheets (Lazy-Load Only)
-- `cheatsheets/ai-coding-assistants.md` — Commands, skills, agents, and MCP architecture across `opencode`, `copilot`, and `agy`.
+- `cheatsheets/ai-coding-assistants.md` — Commands, skills, agents, and MCP architecture across `copilot` and `agy`.
 - `cheatsheets/architecture-and-deployment.md` — Project kick-off checklist, C4/Mermaid modeling, and deployment strategies.
 - `cheatsheets/containers.md` — Docker vs Podman inspection, recovery, and OpenShift (`oc`) registry workflows.
 - `cheatsheets/git.md` — Safe `git clean`, shared-branch reverts, upstream rebase vs merge, and worktrees.

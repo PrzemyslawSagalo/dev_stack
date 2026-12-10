@@ -474,54 +474,6 @@ describe("mini.diff keymap", function()
 	end)
 end)
 
-describe("opencode.nvim keymaps and snacks integration", function()
-	it("given Neovim config loaded, when requiring opencode, then public API functions exist", function()
-		local opencode = require("opencode")
-		assert.are.equal("function", type(opencode.ask))
-		assert.are.equal("function", type(opencode.select))
-		assert.are.equal("function", type(opencode.operator))
-	end)
-
-	it("given snacks.nvim configured, when inspecting input and terminal opts, then both are enabled", function()
-		local snacks = require("snacks")
-		assert.is_true(snacks.config.get("input", {}).enabled)
-		assert.is_true(snacks.config.get("terminal", {}).enabled)
-	end)
-
-	it("given normal mode, when inspecting <leader>o* mappings, then OpenCode keymaps are registered", function()
-		local expected = {
-			{ lhs = "<leader>oa", desc = "Ask OpenCode", expr = 0 },
-			{ lhs = "<leader>os", desc = "Select OpenCode action", expr = 0 },
-			{ lhs = "<leader>ot", desc = "Toggle OpenCode terminal", expr = 0 },
-			{ lhs = "<leader>oo", desc = "Send range to OpenCode", expr = 1 },
-			{ lhs = "<leader>ol", desc = "Send line to OpenCode", expr = 1 },
-		}
-
-		for _, mapping in ipairs(expected) do
-			local map_info = vim.fn.maparg(mapping.lhs, "n", false, true)
-			assert.is_not_nil(map_info, "Mapping not found for " .. mapping.lhs)
-			assert.are.equal("function", type(map_info.callback), "Expected callback for " .. mapping.lhs)
-			assert.are.equal(mapping.desc, map_info.desc, "Expected desc for " .. mapping.lhs)
-			assert.are.same(mapping.expr, map_info.expr, "Expected expr flag for " .. mapping.lhs)
-		end
-	end)
-
-	it("given visual mode, when inspecting <leader>o* mappings, then OpenCode range keymaps are registered", function()
-		local expected = {
-			{ lhs = "<leader>oa", desc = "Ask OpenCode" },
-			{ lhs = "<leader>os", desc = "Select OpenCode action" },
-			{ lhs = "<leader>oo", desc = "Send range to OpenCode" },
-		}
-
-		for _, mapping in ipairs(expected) do
-			local map_info = vim.fn.maparg(mapping.lhs, "x", false, true)
-			assert.is_not_nil(map_info, "Visual mapping not found for " .. mapping.lhs)
-			assert.are.equal("function", type(map_info.callback), "Expected callback for " .. mapping.lhs)
-			assert.are.equal(mapping.desc, map_info.desc, "Expected desc for " .. mapping.lhs)
-		end
-	end)
-end)
-
 describe("direnv.vim plugin", function()
 	it(
 		"given .envrc loading .env and .env-dev, when DirenvExport runs, then .env-dev overrides .env in vim.env",

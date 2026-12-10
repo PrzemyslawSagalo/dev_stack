@@ -153,3 +153,22 @@
     path: "{{ ansible_env.HOME }}/.local/bin/poetry"
     state: absent
   failed_when: false
+
+- name: Remove retired OpenCode CLI binary
+  ansible.builtin.file:
+    path: /usr/local/bin/opencode
+    state: absent
+  become: true
+  failed_when: false
+
+- name: Remove retired OpenCode user directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ ansible_env.HOME }}/.config/opencode"
+    - "{{ ansible_env.HOME }}/.local/share/opencode"
+    - "{{ ansible_env.HOME }}/.local/state/opencode"
+    - "{{ ansible_env.HOME }}/.cache/opencode"
+    - "{{ ansible_env.HOME }}/.local/share/nvim/lazy/opencode.nvim"
+  failed_when: false

@@ -71,7 +71,6 @@
   loop:
     - .copilot
     - .gemini/config
-    - .config/opencode
 
 - name: Deploy ~/.config/ai directory
   ansible.builtin.copy:
@@ -86,7 +85,7 @@
     mode: "0600"
     state: file
 
-- name: Symlink shared AI configuration to Copilot, Antigravity, and OpenCode
+- name: Symlink shared AI configuration to Copilot and Antigravity
   ansible.builtin.file:
     src: "{{ ansible_env.HOME }}/.config/ai/{{ item.src }}"
     dest: "{{ ansible_env.HOME }}/{{ item.dest }}"
@@ -110,13 +109,6 @@
     - { src: mcp-config.json, dest: .gemini/config/mcp_config.json }
     - { src: AGENTS.md, dest: .gemini/config/GEMINI.md }
     - { src: AGENTS.md, dest: .gemini/config/AGENTS.md }
-    # OpenCode
-    - { src: skills, dest: .config/opencode/skills }
-    - { src: standards, dest: .config/opencode/standards }
-    - { src: cheatsheets, dest: .config/opencode/cheatsheets }
-    - { src: agents, dest: .config/opencode/agents }
-    - { src: commands, dest: .config/opencode/commands }
-    - { src: AGENTS.md, dest: .config/opencode/AGENTS.md }
   loop_control:
     label: "{{ item.dest }} -> ~/.config/ai/{{ item.src }}"
 

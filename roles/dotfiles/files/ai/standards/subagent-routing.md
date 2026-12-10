@@ -15,7 +15,7 @@
 
 ### Subagent & CLI Interoperability
 
-- **Prefer Native Delegation:** Prefer the native subagent/task delegation of the active CLI (`agy`, `copilot`, `opencode`).
+- **Prefer Native Delegation:** Prefer the native subagent/task delegation of the active CLI (`agy`, `copilot`).
 - **External Copilot CLI:** When delegating to external GitHub Copilot CLI (`copilot -p "..." -s --no-ask-user` or `copilot --fleet`), include `-s --no-ask-user` so non-interactive runs do not block.
 - **Least-Privilege Permissions**: Default to read-only access for reviews and audits, or explicitly scope tool permissions (e.g., `--allow-tool 'write' --deny-tool 'shell(git push)'`) inside trusted workspaces; never pass `--allow-all` without explicit user opt-in.
 
