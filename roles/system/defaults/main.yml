@@ -38,6 +38,12 @@ system_default_pkg_versions:
     git_repo_commit_hash: "c7958a3268d9498644b22edb75d0f051bbc8cbfc"
   starship: "1.27.0"
   tmux: "3.8"
+  tmux_continuum:
+    version: "3.1.0"
+    git_repo_commit_hash: "46e0e0023476018ddb4cc0d44783eede27e5a8ec"
+  tmux_resurrect:
+    version: "4.0.0"
+    git_repo_commit_hash: "e87d7d592cac97fa38c12395ebec042c154a1844"
   tree_sitter: "0.22.6"
   try: "v0.2.1"
   uv: "0.13.8"
