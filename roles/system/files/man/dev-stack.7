@@ -163,10 +163,9 @@ and
 .I ~/.config/ai/
 Shared AI CLI configuration (skills, standards, cheatsheets, agents, commands,
 and MCP config), symlinked into
-.IR ~/.copilot/ ,
-.IR ~/.gemini/config/ ,
+.IR ~/.copilot/
 and
-.IR ~/.config/opencode/ .
+.IR ~/.gemini/config/ .
 .TP
 .I ~/.gitconfig
 Deployed Git configuration.
@@ -185,9 +184,6 @@ Google Antigravity configuration and shared AI symlinks.
 .TP
 .I ~/.copilot/
 GitHub Copilot configuration and shared AI symlinks.
-.TP
-.I ~/.config/opencode/
-OpenCode configuration and shared AI symlinks.
 .SH "TOOLS & RUNTIMES"
 .TP
 .B fzf
@@ -268,27 +264,6 @@ GitHub Copilot CLI.
 .TP
 .B agy
 Google Antigravity CLI.
-.TP
-.B opencode
-OpenCode AI coding agent CLI (version 2.4.4), configured via
-.I ~/.config/opencode/opencode.json
-with shared MCP servers and command permission rules. Authenticate via
-.BR "opencode auth login github-copilot" ,
-or configure BYOC providers via
-.B ANTHROPIC_API_KEY
-.RB ( anthropic ),
-.B GOOGLE_GENERATIVE_AI_API_KEY
-or
-.B GEMINI_API_KEY
-.RB ( google ),
-or
-.B GOOGLE_VERTEX_PROJECT
-.RB ( google-vertex ).
-OpenCode v2.4.4 exposes an ACP server via
-.B opencode acp
-without an ACP client or native Antigravity integration; use
-.B agy
-directly for Antigravity-hosted sessions.
 .TP
 .B skillspector
 NVIDIA SkillSpector security scanner for AI agent skills and MCP configurations.
