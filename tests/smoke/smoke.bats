@@ -165,7 +165,7 @@ setup() {
 @test "Copilot has Maister plugin installed" {
     run copilot plugin list
     assert_success
-    assert_output --partial "maister-copilot"
+    assert_output --partial "maister@maister-plugins ("
 }
 
 @test "Antigravity CLI has Maister plugin installed" {
