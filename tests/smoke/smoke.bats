@@ -339,3 +339,14 @@ setup() {
     assert_file_exists "/usr/local/share/tmux-plugins/tmux-resurrect/resurrect.tmux"
     assert_file_exists "/usr/local/share/tmux-plugins/tmux-continuum/continuum.tmux"
 }
+
+@test "given deployed dotfiles, when checking global .env, then file exists with mode 600 and required MCP keys" {
+    assert_file_exists "$HOME/.env"
+    assert_file_permission 600 "$HOME/.env"
+
+    local var
+    for var in JIRA_URL JIRA_USERNAME JIRA_API_TOKEN CONFLUENCE_URL CONFLUENCE_USERNAME CONFLUENCE_API_TOKEN NOZBE_API_TOKEN; do
+        run grep -Eq "^[[:space:]]*(export[[:space:]]+)?${var}=" "$HOME/.env"
+        assert_success
+    done
+}
