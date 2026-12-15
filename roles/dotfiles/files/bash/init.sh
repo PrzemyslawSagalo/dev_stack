@@ -1,4 +1,12 @@
 # shellcheck shell=bash
+# Global environment variables
+if [ -f "$HOME/.env" ]; then
+    set -a
+    # shellcheck source=/dev/null
+    . "$HOME/.env"
+    set +a
+fi
+
 # Navigation & CLI tools (fzf, fd, zoxide, bat)
 if command -v fd >/dev/null 2>&1; then
     export FZF_DEFAULT_COMMAND='fd --type f --strip-cwd-prefix --hidden --exclude .git'

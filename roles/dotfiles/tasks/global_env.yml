@@ -1,0 +1,30 @@
+---
+- name: Create ~/.env if missing
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ ansible_env.HOME }}/.env"
+    force: false
+    mode: "0600"
+
+- name: Enforce secure permissions on ~/.env
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.env"
+    state: file
+    mode: "0600"
+
+- name: Read existing ~/.env contents
+  ansible.builtin.slurp:
+    src: "{{ ansible_env.HOME }}/.env"
+  register: dotfiles_global_env_raw
+  no_log: true
+
+- name: Append missing global environment variable entries to ~/.env
+  vars:
+    dotfiles_global_env_content: "{{ dotfiles_global_env_raw.content | b64decode }}"
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_env.HOME }}/.env"
+    line: "{{ item }}="
+    state: present
+    mode: "0600"
+  loop: "{{ dotfiles_global_env_vars }}"
+  when: dotfiles_global_env_content is not regex('(?m)^[ \t]*(?:export[ \t]+)?' ~ item ~ '=')

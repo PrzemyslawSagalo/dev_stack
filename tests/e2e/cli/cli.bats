@@ -241,3 +241,76 @@ setup() {
     assert_output --partial "CURR_ENV=dev"
     assert_dir_not_exists "$target_dir/.direnv"
 }
+
+@test "given missing global .env, when running dotfiles env tasks, then .env is created with mode 600 and all required variable keys" {
+    local repo_root
+    repo_root="$(cd "$(dirname "$BATS_TEST_FILENAME")/../../.." && pwd)"
+    local tmp_home="$BATS_TEST_TMPDIR/home"
+    mkdir -p "$tmp_home"
+
+    run env PATH="$HOME/.local/bin:$PATH" PYTHONUSERBASE="$HOME/.local" HOME="$tmp_home" ansible-playbook -i localhost, -c local "$repo_root/setup.yml" --tags env
+    assert_success
+
+    assert_file_exists "$tmp_home/.env"
+    assert_file_permission 600 "$tmp_home/.env"
+
+    local var
+    for var in JIRA_URL JIRA_USERNAME JIRA_API_TOKEN CONFLUENCE_URL CONFLUENCE_USERNAME CONFLUENCE_API_TOKEN NOZBE_API_TOKEN; do
+        run grep -Fxq "${var}=" "$tmp_home/.env"
+        assert_success
+    done
+}
+
+@test "given existing global .env with populated and missing keys, when running dotfiles env tasks, then existing values are preserved and only missing keys are appended" {
+    local repo_root
+    repo_root="$(cd "$(dirname "$BATS_TEST_FILENAME")/../../.." && pwd)"
+    local tmp_home="$BATS_TEST_TMPDIR/home"
+    mkdir -p "$tmp_home"
+    cat <<'EOF' >"$tmp_home/.env"
+JIRA_URL=https://keep.example.com
+export NOZBE_API_TOKEN="keep-secret"
+CUSTOM_VAR=stay
+EOF
+    chmod 644 "$tmp_home/.env"
+
+    run env PATH="$HOME/.local/bin:$PATH" PYTHONUSERBASE="$HOME/.local" HOME="$tmp_home" ansible-playbook -i localhost, -c local "$repo_root/setup.yml" --tags env
+    assert_success
+
+    assert_file_permission 600 "$tmp_home/.env"
+
+    run grep -Fxq "JIRA_URL=https://keep.example.com" "$tmp_home/.env"
+    assert_success
+    run grep -Fxq 'export NOZBE_API_TOKEN="keep-secret"' "$tmp_home/.env"
+    assert_success
+    run grep -Fxq "CUSTOM_VAR=stay" "$tmp_home/.env"
+    assert_success
+
+    run grep -Ec '^[[:space:]]*(export[[:space:]]+)?JIRA_URL=' "$tmp_home/.env"
+    assert_success
+    assert_output "1"
+
+    run grep -Ec '^[[:space:]]*(export[[:space:]]+)?NOZBE_API_TOKEN=' "$tmp_home/.env"
+    assert_success
+    assert_output "1"
+
+    local var
+    for var in JIRA_USERNAME JIRA_API_TOKEN CONFLUENCE_URL CONFLUENCE_USERNAME CONFLUENCE_API_TOKEN; do
+        run grep -Fxq "${var}=" "$tmp_home/.env"
+        assert_success
+    done
+}
+
+@test "given global .env with populated values, when sourcing bash init.sh, then the variables are exported" {
+    local tmp_home="$BATS_TEST_TMPDIR/home"
+    mkdir -p "$tmp_home"
+    cat <<'EOF' >"$tmp_home/.env"
+JIRA_URL=https://jira.example.com
+NOZBE_API_TOKEN=test_token_123
+EOF
+
+    # shellcheck disable=SC2016
+    run env -u JIRA_URL -u NOZBE_API_TOKEN HOME="$tmp_home" bash -c 'source "$1" && printf "JIRA_URL=%s\nNOZBE_API_TOKEN=%s\n" "$(printenv JIRA_URL)" "$(printenv NOZBE_API_TOKEN)"' _ "$HOME/.config/bash/init.sh"
+    assert_success
+    assert_line "JIRA_URL=https://jira.example.com"
+    assert_line "NOZBE_API_TOKEN=test_token_123"
+}

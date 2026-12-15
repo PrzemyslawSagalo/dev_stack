@@ -11,6 +11,13 @@
         "CONFLUENCE_USERNAME": "${CONFLUENCE_USERNAME}",
         "CONFLUENCE_API_TOKEN": "${CONFLUENCE_API_TOKEN}"
       }
+    },
+    "nozbe": {
+      "type": "http",
+      "url": "https://mcp.nozbe.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${NOZBE_API_TOKEN}"
+      }
     }
   }
 }
