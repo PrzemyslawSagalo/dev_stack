@@ -1,4 +1,4 @@
-.TH DEV-STACK 7 "2026-12-08" "dev_stack" "Miscellaneous Information Manual"
+.TH DEV-STACK 7 "2026-12-15" "dev_stack" "Miscellaneous Information Manual"
 .SH NAME
 dev-stack \- reference for the provisioned development environment
 .SH SYNOPSIS
@@ -10,7 +10,7 @@ This manual describes the development environment provisioned by the
 .B dev_stack
 Ansible roles, including deployed configuration files, CLI tools and runtimes,
 shell aliases and functions, tmux configuration and OSC 52 remote clipboard
-workflows, direnv usage, and Atlassian MCP environment variables. For Neovim
+workflows, direnv usage, and MCP server environment variables. For Neovim
 keymaps, plugins, DAP, and editor options, see
 .BR dev-stack-nvim (7).
 Availability can depend on the target operating system and selected role tasks.
@@ -145,6 +145,13 @@ sourced from
 .TP
 .I ~/.bashrc
 Interactive Bash configuration and sourcing entries.
+.TP
+.I ~/.env
+Global environment variables (mode
+.BR 0600 );
+provisioned with missing MCP variable placeholders without overwriting
+existing entries and automatically sourced by
+.IR ~/.config/bash/init.sh .
 .TP
 .I ~/.config/starship.toml
 Starship prompt configuration.
@@ -443,20 +450,24 @@ Run
 .B :DirenvExport
 to reload environment variables without restarting; see
 .BR dev-stack-nvim (7).
-.SH "ATLASSIAN MCP"
+.SH "MCP SERVERS"
+Configured in
 .I ~/.config/ai/mcp-config.json
 (symlinked to
 .I ~/.copilot/mcp-config.json
 and
-.IR ~/.gemini/config/mcp_config.json )
-runs
+.IR ~/.gemini/config/mcp_config.json ).
+Set required environment variables in
+.I ~/.env
+(provisioned without overwriting existing values and auto-loaded by
+.IR ~/.config/bash/init.sh ),
+or override them per project in
+.IR .envrc .
+.SS Atlassian
+Runs
 .B mcp-atlassian==0.24.4
 via
-.BR uvx .
-Export these variables (e.g., in
-.I ~/.bashrc
-or
-.IR .envrc ):
+.BR uvx :
 .TP
 .B JIRA_URL
 Base URL of the Jira instance (e.g.,
@@ -477,6 +488,14 @@ Confluence account username or email address.
 .TP
 .B CONFLUENCE_API_TOKEN
 Confluence Cloud API token.
+.SS Nozbe
+Connects to the remote Streamable HTTP endpoint
+.IR https://mcp.nozbe.ai/mcp :
+.TP
+.B NOZBE_API_TOKEN
+Nozbe API token sent in
+.B Authorization: Bearer ${NOZBE_API_TOKEN}
+(generated in Nozbe under Settings > Integrations > API tokens / MCP).
 .SH "SEE ALSO"
 .BR dev-stack-nvim (7),
 .BR bash (1),

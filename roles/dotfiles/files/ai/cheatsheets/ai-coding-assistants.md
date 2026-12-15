@@ -26,6 +26,6 @@ Architectural primitives and execution models across modern AI coding CLIs (`cop
 - **Definition:** Open standard unifying how AI clients connect to external data sources, APIs, and tools.
 - **Architecture:**
   - **Client:** The AI CLI (GitHub `copilot` CLI, Google Antigravity `agy` CLI), configured from the shared `~/.config/ai/mcp-config.json` source of truth.
-  - **Server:** Standalone local (`stdio` / `uvx`) or remote process exposing capabilities (e.g., `atlassian`, `playwright`).
+  - **Server:** Standalone local (`stdio` / `uvx`) process or remote Streamable HTTP endpoint exposing capabilities (e.g., `atlassian`, `nozbe`).
   - **Primitives:** Servers expose **Tools** (executable actions), **Resources** (read-only data such as schemas or logs), and **Prompts** (reusable workflow templates).
 - **Engineering Value:** Decouples tool integrations from individual CLI harnesses so one MCP server works uniformly across `copilot` and `agy`.

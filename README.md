@@ -80,7 +80,7 @@ Detailed reference documentation is installed as system man pages during provisi
 
 | Page | Command | Covers |
 | :--- | :--- | :--- |
-| `dev-stack(7)` | `man dev-stack` | Tools, shell aliases/functions, tmux/OSC 52, direnv, Atlassian MCP, and config files |
+| `dev-stack(7)` | `man dev-stack` | Tools, shell aliases/functions, tmux/OSC 52, direnv, MCP servers (Atlassian, Nozbe), and config files |
 | `dev-stack-nvim(7)` | `man dev-stack-nvim` | Neovim keymaps, plugins, DAP, and options |
 
 ---

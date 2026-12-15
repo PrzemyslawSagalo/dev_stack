@@ -50,3 +50,12 @@ dotfiles_ai_denied_commands:
   - rm -rf
   - rm -fr
   - sudo
+
+dotfiles_global_env_vars:
+  - JIRA_URL
+  - JIRA_USERNAME
+  - JIRA_API_TOKEN
+  - CONFLUENCE_URL
+  - CONFLUENCE_USERNAME
+  - CONFLUENCE_API_TOKEN
+  - NOZBE_API_TOKEN
