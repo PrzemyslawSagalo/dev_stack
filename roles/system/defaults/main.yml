@@ -154,7 +154,7 @@ system_default_pkg_metadata:
       system_default_pkg_versions.ripgrep }}-{{ system_arch.ripgrep }}.tar.gz.sha256
   sdkman:
     url: "https://get.sdkman.io"
-    checksum: "sha256:d2ad12c3702fa42967e48114f01ebd266f0c901a53fa8fd739c9b6a007cc91d0"
+    checksum: "sha256:173d7cba7097304b953ef5156625707c76f748ccdc2dfcaf65edadfd6c04aa4a"
   starship:
     url: >-
       https://github.com/starship/starship/releases/download/v{{
