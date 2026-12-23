@@ -83,6 +83,22 @@
     mode: "0644"
     directory_mode: "0755"
 
+- name: Render ~/.config/ai/mcp-config.json from template and ~/.env
+  ansible.builtin.shell:
+    executable: /bin/bash
+    cmd: |
+      set -euo pipefail
+      umask 077
+      if [ -f "{{ ansible_env.HOME }}/.env" ]; then
+        set -a
+        . "{{ ansible_env.HOME }}/.env"
+        set +a
+      fi
+      /usr/bin/envsubst < "{{ ansible_env.HOME }}/.config/ai/mcp-config.template.json" > "{{ ansible_env.HOME }}/.config/ai/mcp-config.json.tmp"
+      mv "{{ ansible_env.HOME }}/.config/ai/mcp-config.json.tmp" "{{ ansible_env.HOME }}/.config/ai/mcp-config.json"
+  changed_when: false
+  no_log: true
+
 - name: Enforce secure permissions on ~/.config/ai/mcp-config.json
   ansible.builtin.file:
     path: "{{ ansible_env.HOME }}/.config/ai/mcp-config.json"
