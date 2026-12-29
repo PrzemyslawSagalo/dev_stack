@@ -255,7 +255,7 @@ setup() {
     assert_file_permission 600 "$tmp_home/.env"
 
     local var
-    for var in JIRA_URL JIRA_USERNAME JIRA_API_TOKEN CONFLUENCE_URL CONFLUENCE_USERNAME CONFLUENCE_API_TOKEN NOZBE_API_TOKEN; do
+    for var in GH_TOKEN JIRA_URL JIRA_USERNAME JIRA_API_TOKEN CONFLUENCE_URL CONFLUENCE_USERNAME CONFLUENCE_API_TOKEN NOZBE_API_TOKEN; do
         run grep -Fxq "${var}=" "$tmp_home/.env"
         assert_success
     done
@@ -294,7 +294,7 @@ EOF
     assert_output "1"
 
     local var
-    for var in JIRA_USERNAME JIRA_API_TOKEN CONFLUENCE_URL CONFLUENCE_USERNAME CONFLUENCE_API_TOKEN; do
+    for var in GH_TOKEN JIRA_USERNAME JIRA_API_TOKEN CONFLUENCE_URL CONFLUENCE_USERNAME CONFLUENCE_API_TOKEN; do
         run grep -Fxq "${var}=" "$tmp_home/.env"
         assert_success
     done

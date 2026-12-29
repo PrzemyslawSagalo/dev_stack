@@ -145,14 +145,6 @@
     state: directory
     mode: "0700"
 
-- name: Deploy SSH config block from dotfiles
-  ansible.builtin.blockinfile:
-    path: "{{ ansible_env.HOME }}/.ssh/config"
-    block: "{{ lookup('ansible.builtin.file', 'ssh/config') }}"
-    mode: "0600"
-    create: true
-    marker: "# {mark} ANSIBLE MANAGED BLOCK - DOTFILES SSH"
-
 - name: Deploy .gitconfig
   ansible.builtin.copy:
     src: git/.gitconfig

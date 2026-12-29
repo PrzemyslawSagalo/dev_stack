@@ -52,6 +52,7 @@ dotfiles_ai_denied_commands:
   - sudo
 
 dotfiles_global_env_vars:
+  - GH_TOKEN
   - JIRA_URL
   - JIRA_USERNAME
   - JIRA_API_TOKEN
