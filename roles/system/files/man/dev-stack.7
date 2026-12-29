@@ -149,7 +149,9 @@ Interactive Bash configuration and sourcing entries.
 .I ~/.env
 Global environment variables (mode
 .BR 0600 );
-provisioned with missing MCP variable placeholders without overwriting
+provisioned with missing MCP and GitHub CLI
+.RB ( GH_TOKEN )
+variable placeholders without overwriting
 existing entries and automatically sourced by
 .IR ~/.config/bash/init.sh .
 .TP
@@ -182,9 +184,6 @@ Optional local Git user identity configuration, initialized when missing.
 .TP
 .I ~/.gitignore_global
 Global Git ignore file.
-.TP
-.I ~/.ssh/config
-SSH configuration with a dotfiles-managed block.
 .TP
 .I ~/.gemini/config/
 Google Antigravity configuration and shared AI symlinks.
