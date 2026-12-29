@@ -28,3 +28,25 @@
     mode: "0600"
   loop: "{{ dotfiles_global_env_vars }}"
   when: dotfiles_global_env_content is not regex('(?m)^[ \t]*(?:export[ \t]+)?' ~ item ~ '=')
+
+- name: Ensure antigravity-cli-daemon systemd user drop-in directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.config/systemd/user/antigravity-cli-daemon.service.d"
+    state: directory
+    mode: "0755"
+
+- name: Configure antigravity-cli-daemon user service to load ~/.env
+  vars:
+    dotfiles_mcp_render_cmd: >-
+      set -euo pipefail; umask 077;
+      if [ -f "$HOME/.config/ai/mcp-config.template.json" ]; then
+      envsubst < "$HOME/.config/ai/mcp-config.template.json" > "$HOME/.config/ai/mcp-config.json.tmp"
+      && mv "$HOME/.config/ai/mcp-config.json.tmp" "$HOME/.config/ai/mcp-config.json";
+      fi
+  ansible.builtin.copy:
+    content: |
+      [Service]
+      EnvironmentFile=-%h/.env
+      ExecStartPre=/bin/bash -c '{{ dotfiles_mcp_render_cmd }}'
+    dest: "{{ ansible_env.HOME }}/.config/systemd/user/antigravity-cli-daemon.service.d/env.conf"
+    mode: "0644"
